@@ -121,10 +121,20 @@ main>section{animation:come .32s var(--fine)}
 
 <style>
 .pass{background:light-dark(#dceefb,#16283a);border-radius:26px;padding:20px 20px 22px;margin-top:14px;position:relative}.pass .cut{border-top:2px dashed light-dark(#a9cde8,#34506a);margin:16px 0;position:relative;height:0;display:block}.pass .cut::before,.pass .cut::after{content:'';position:absolute;top:-12px;width:22px;height:22px;border-radius:50%;background:var(--bg)}.pass .cut::before{right:-31px}.pass .cut::after{left:-31px}
+/* day by day against the limit: the whole panel takes the colour of the answer */
+#track{border-radius:26px;padding:18px 18px 16px;background:light-dark(#e2f3f5,#16303a);--m:light-dark(#0b6573,#7fd3df);transition:background .3s}#track.ok{background:light-dark(#def4e6,#12322a);--m:light-dark(#0c7a54,#74d9ab)}#track.over{background:light-dark(#ffe8e2,#3b221f);--m:light-dark(#bb3722,#ff9c8b)}
+#verdict{display:flex;gap:13px;align-items:center}#verdict i{width:46px;height:46px;border-radius:50%;background:var(--m);color:light-dark(#fff,#10241d);display:grid;place-items:center;flex:none}#verdict svg{width:26px;height:26px;stroke-width:2.8}#verdict strong{display:block;font-size:18px;line-height:1.4}#verdict em{display:block;font-style:normal;font-size:13px;line-height:1.6}
+#tday{display:grid;grid-template-columns:1fr;margin-top:18px}#tday .soft,#track em,#tnext{color:light-dark(#465665,#b4c1cc)}#tday .big{font-size:32px;font-weight:700;line-height:1.35}#tday .big small{font-size:15px;font-weight:500;color:inherit}#tday>b{font-size:14px;font-weight:600;color:light-dark(#0c6b4b,#74d9ab)}#tday>b.bad{color:var(--bad)}
+#tdays{display:flex;gap:6px;margin-top:16px;touch-action:pan-y;cursor:pointer}#tdays>i{flex:1;font-style:normal;text-align:center}#tdays s{display:flex;align-items:flex-end;position:relative;height:112px;border-radius:11px;background:light-dark(#ffffffc4,#ffffff17);overflow:hidden;transition:transform .28s var(--spring),box-shadow .2s;text-decoration:none}#tdays .f s{background:light-dark(#ffffff80,#ffffff0d)}
+#tdays u{display:block;width:100%;background:light-dark(#2fa577,#4cc394);transform-origin:bottom;animation:rise .55s var(--fine)}#tdays .o u{background:var(--coral)}#tdays b{position:absolute;inset-inline:0;height:2.5px;margin-bottom:-1px;background:var(--ink)}#tdays .f b{opacity:.35}
+#tdays .on s{transform:scale(1.08,1.04);box-shadow:0 0 0 2px var(--ink)}#tdays em{display:block;font-style:normal;font-size:13px;margin:7px auto 0;width:28px;line-height:24px;border-radius:12px}#tdays em.now{background:var(--ink);color:var(--bg);font-weight:600}
+#tnext{margin:12px 0 0;font-size:13px}#tnext:empty,#tsub:empty{display:none}#track .more{background:var(--card);font-size:14px}
 .pass .tile{position:absolute;left:18px;top:17px;width:66px;height:66px;border-radius:22px;background:light-dark(#fff9,#ffffff12)}.pass .tile svg{width:54px;height:54px}.pass h2{margin:0;font-size:26px}.pass .slab,.pass #tlead{color:light-dark(#4a5f73,#a3b1bf)}.pass .meter{background:light-dark(#fff,#ffffff1a)}
 </style>
 <section id="v-trip" hidden>
   <div class="pass"><i class="tile"><svg><use href="#i-travel"/></svg></i><h2 id="tname">الرحلة</h2><div class="soft" id="tlead" style="padding-inline-end:88px"></div><i class="cut"></i><div class="soft">صرفت على الرحلة</div><div id="ttotal" class="num total"></div><button class="slab" id="tslab"></button></div>
+  <h2 id="trackh">متتبع الصرف اليومي</h2>
+  <div id="track"><div id="verdict" role="status"></div><div id="tday"></div><div id="tdays" role="img"></div><p id="tnext"></p><button class="more" id="trate" hidden></button></div>
   <p class="soft" id="tsub" style="margin:14px 0 0"></p>
   <h2>وين راحت</h2><div class="bars" id="tcats"></div><h2>العمليات</h2><div id="tlist"></div>
 </section>
@@ -246,7 +256,7 @@ function build() {
     const e = edits[t.id] || {}, key = keyOf(t.name), rate = t.cur === 'SAR' ? 1 : +(cfg.rates || {})[t.cur] || 0;
     const dir = kindOf(t), inner = dir === 'out' || dir === 'back';
     const cat = (inner && two && 'move') || e.cat || (inner && (only ? 'house' : 'move')) || (t.kind === 'cardpay' && (mine ? 'card' : 'move')) || (t.kind !== 'in' && !t.manual && shops[key]) || t.cat, at = t.at || today() + 'T00:00', d = at.slice(0, 10);
-    const inTrip = e.trip === 'yes' || (e.trip !== 'no' && trip.from && d >= trip.from && d <= (trip.to || trip.from));
+    const inTrip = e.trip === 'yes' || (e.trip !== 'no' && ![...FIXED, 'subs', 'bills', 'home'].includes(cat) && trip.from && d >= trip.from && d <= (trip.to || trip.from));
     const sar = (t.amount * rate + (t.fees || 0)) * (t.kind === 'refund' || (only && dir === 'back') ? -1 : 1);
     const off = (mine && t.credit) || (only && dir === 'sub'); // paid for later (credit card) or already (second account): shown, never counted
     return { ...t, off, inner: inner && two, name: inner ? (dir === 'out' ? 'تحويل لحساب ' + cfg.sub : two ? 'تحويل لحساب ' + cfg.main : 'رجوع من حساب ' + cfg.sub) : t.name, key, cat, at, d, inTrip: !!inTrip, note: e.note || '', hide: !!e.hide, edit: e, sar, noRate: !rate, counts: !off && !e.hide && !!rate && cat !== 'move' && cat !== 'income' };
@@ -280,7 +290,7 @@ const pct = (a, b) => b > 0 ? (a > 0 && a / b < .01 ? 'أقل من 1%' : Math.ro
 const times = n => n === 1 ? 'عملية' : n === 2 ? 'عمليتين' : n < 11 ? n + ' عمليات' : n + ' عملية';
 const bar = (k, label, g, top, limit, attr, whole) => `<button ${attr} class="${limit && g.sum > limit ? 'over' : ''}" style="--h:${HUE[k] || HUE.other}">${tile(k)}<span class="nm"><bdi>${esc(label)}</bdi><em>${whole > 0 ? pct(g.sum, whole) + ' من صرفك' : times(g.n)}</em></span><span class="num">${fmt(g.sum)}${limit ? `<em>من ${fmt(limit)}</em>` : ''}</span><span class="t"><i style="width:${Math.max(0, Math.min(100, g.sum / (limit || top) * 100))}%"></i></span></button>`;
 const label = t => t.inner ? 'بين حساباتك' : NAME[t.cat] || t.cat;
-const row = t => `<button class="row ${t.counts ? '' : t.cat === 'income' ? 'in' : 'out'}" data-id="${esc(t.id)}">${tile(t.cat)}<b><bdi>${esc(t.name)}</bdi></b><span class="num">${t.sar < 0 || t.cat === 'income' ? '+' : ''}${t.noRate ? fmt(t.amount) + ' ' + esc(t.cur) : fmt(Math.abs(t.sar))}</span><small>${[label(t), t.card && ((cfg.cards || {})[t.card] || '*' + t.card), t.inTrip && ((cfg.trip || {}).name || 'رحلة'), t.fees && 'منها رسوم ' + fmt(t.fees), t.note].filter(Boolean).map(esc).join('، ')}${t.noRate ? ' <u>يحتاج سعر صرف</u>' : ''}${t.hide || t.off || t.inner ? ' <u>غير محسوبة</u>' : ''}</small></button>`;
+const row = t => `<button class="row ${t.counts ? '' : t.cat === 'income' ? 'in' : 'out'}" data-id="${esc(t.id)}">${tile(t.cat)}<b><bdi>${esc(t.name)}</bdi></b><span class="num">${t.sar < 0 || t.cat === 'income' ? '+' : ''}${t.noRate ? fmt(t.amount) + ' ' + esc(t.cur) : fmt(Math.abs(t.sar))}</span><small>${[label(t), t.card && ((cfg.cards || {})[t.card] || '*' + t.card), t.inTrip && ((cfg.trip || {}).name || 'رحلة'), t.fees && 'منها رسوم ' + fmt(t.fees), t.note].filter(Boolean).map(esc).join('، ')}${t.noRate ? ' <u>يحتاج سعر صرف</u>' : ''}${t.off && t.credit && t.inTrip && !t.hide ? ' <u>في ميزانية الرحلة</u>' : t.hide || t.off || t.inner ? ' <u>غير محسوبة</u>' : ''}</small></button>`;
 // The whole bar is the income or the budget, so its empty part is what is left of it
 function slab(el, groups, spent, whole, words) {
   const full = Math.max(whole, spent, 1);
@@ -312,7 +322,7 @@ function drawMonth() {
   dayShow(ds.includes(dayPick) ? dayPick : isNow ? now : ds.find(d => by[d] === top) || ds[0]);
   $('days').setAttribute('aria-label', 'الصرف اليومي بدون الأقساط والتحويلات' + (dtot ? `، أعلى يوم ${longDay(ds.find(d => by[d] === top))} بمبلغ ${fmt(top)} ريال` : ''));
   put($('axis'), [0, Math.floor(ds.length / 2), ds.length - 1].map(i => `<span>${+ds[i].slice(8)} ${MON[+ds[i].slice(5, 7) - 1]}</span>`).join(''));
-  const mv = inM.filter(t => t.cat === 'move' && !t.hide && !['out', 'back'].includes(kindOf(t))), tr = inM.filter(t => t.counts && t.inTrip), nr = inM.filter(t => t.noRate && !t.hide);
+  const mv = inM.filter(t => t.cat === 'move' && !t.hide && !['out', 'back'].includes(kindOf(t))), tr = tripTx().filter(t => t.counts && monthOf(t.d) === month), nr = inM.filter(t => t.noRate && !t.hide);
   const moved = sum(inM.filter(t => kindOf(t) === 'out')), topped = sum(inM.filter(t => kindOf(t) === 'out')) - sum(inM.filter(t => kindOf(t) === 'back')), subSp = sum(inM.filter(t => t.counts && kindOf(t) === 'sub')), subOff = sum(apart.filter(t => monthOf(t.d) === month && kindOf(t) === 'sub' && !t.noRate && !['income', 'move'].includes(t.cat)));
   $('aside').textContent = [both() && moved > 0 && `حوّلت من ${cfg.main} إلى ${cfg.sub} مبلغ ${fmt(moved)} ريال، وما ينحسب صرف لأنه بين حساباتك.`, !both() && cfg.scope !== 'main' && (topped || subSp) && `حساب ${cfg.sub}: حوّلت له ${fmt(topped)} وصرفت منه ${fmt(subSp)} ريال هذا الشهر.`, cfg.scope === 'main' && subOff && `حساب ${cfg.sub}: صرفت منه ${fmt(subOff)} ريال هذا الشهر، وما ينحسب لأن تحويلك له محسوب.`, tr.length && `${(cfg.trip || {}).name || 'الرحلة'}: ${fmt(sum(tr))} ريال، محسوبة في ميزانيتها لحالها.`, mv.length && `تحويلات ثانية: ${fmt(sum(mv))} ريال، مو محسوبة من المصاريف.`, budget > 0 && earned > 0 && `دخلك هذا الشهر: ${fmt(earned)} ريال.`, nr.length && `${nr.length} عملية بعملة أجنبية تنتظر سعر الصرف في الإعداد.`].filter(Boolean).join(' ');
 }
@@ -325,15 +335,56 @@ function drawList() {
   $('lsum').textContent = a.length ? `${a.length} عملية، مجموعها ${fmt(sum(a.filter(t => t.counts)))} ريال${q ? ' (كل الأشهر)' : ''}` : 'ما فيه عمليات بهذا الاختيار';
   put($('list'), grouped(a.slice(0, 300)));
 }
+// ---- the trip
+// His trip spending: everything marked for it, credit card included, because the trip has a budget of its own and the card is what one pays with abroad
+const tripTx = () => listed().filter(t => t.inTrip && (!t.off || t.credit)).map(t => t.off ? { ...t, off: false, counts: !t.hide && !t.noRate && !['move', 'income'].includes(t.cat) } : t);
+const nextDay = d => new Date(Date.parse(d) + 864e5).toISOString().slice(0, 10);
+// Flights, hotels and anything paid outside the dates come off the budget first; what is left is shared over the days.
+// Each day's limit is what was left that morning over the days left, so a heavy day lowers the next ones and a light day raises them. Once home, every day is measured by the plain average.
+function tripPlan(tr, list, now) {
+  const from = tr.from, to = tr.to || tr.from, ds = []; for (let d = from; d <= to && ds.length < 120; d = nextDay(d)) ds.push(d);
+  const live = list.filter(t => t.counts), daily = live.filter(t => t.cat !== 'travel' && t.d >= from && t.d <= to), book = sum(live) - sum(daily), budget = +tr.budget || 0, pot = budget - book, by = {};
+  for (const t of daily) by[t.d] = (by[t.d] || 0) + t.sar;
+  const n = ds.length, at = now < from ? -1 : now > to ? n : ds.indexOf(now), base = pot / n; let before = 0;
+  const days = ds.map((d, i) => { const spent = by[d] || 0, cap = budget ? Math.max(0, Math.floor(at >= n ? base : (pot - before) / (i <= at ? n - i : n - Math.max(at + 1, 0)))) : 0; if (i <= at) before += spent; return { d, spent, cap }; });
+  const gone = Math.min(n, at + 1), due = base * gone, left = pot - before;
+  return { days, n, at, gone, budget, book, pot, base, spent: before, due, left, over: before - due, next: gone < n ? Math.max(0, Math.floor(left / (n - gone))) : 0 };
+}
+let tripPick = null, tripShow = () => {};
+function drawTrack(tr, list, now) {
+  $('track').hidden = $('trackh').hidden = !tr.from; if (!tr.from) return;
+  const p = tripPlan(tr, list, now), end = p.at >= p.n, sar = n => `${fmt(Math.round(n))} ريال`; let mood = 'ok', head, say;
+  if (!p.budget) { mood = 'wait'; head = 'حدد ميزانية الرحلة'; say = 'وبعدها يطلع لك حد كل يوم، وهل أنت ماشي معه.'; }
+  else if (p.pot <= 0) { mood = 'over'; head = 'الحجوزات أخذت الميزانية كلها'; say = `حجوزات بـ ${sar(p.book)} من ميزانية ${sar(p.budget)}.`; }
+  else if (p.at < 0) { mood = 'wait'; head = `حدك ${sar(Math.floor(p.base))} باليوم`; say = `${sar(p.pot)} على ${daysWord(p.n)}. يبدأ الحساب ${longDay(tr.from)}.`; }
+  else if (end) { mood = p.left < -1 ? 'over' : 'ok'; head = mood === 'ok' ? 'خلصت الرحلة داخل الميزانية' : `زادت الرحلة عن الميزانية بـ ${sar(-p.left)}`; say = `صرفت ${sar(p.spent)} من ${sar(p.pot)}، بمعدل ${sar(p.spent / p.n)} باليوم.`; }
+  else if (p.left < -1) { mood = 'over'; head = 'خلصت ميزانية الرحلة'; say = `زدت عليها ${sar(-p.left)}${p.gone < p.n ? `، وباقي ${daysWord(p.n - p.gone)} بعد اليوم` : ''}.`; }
+  else { mood = p.over > 1 ? 'over' : 'ok'; head = mood === 'ok' ? 'ماشي مع الميزانية' : `زايد عن الميزانية بـ ${sar(p.over)}`; say = `صرفت ${sar(p.spent)} في ${daysWord(p.gone)}، والمفروض ما تتعدى ${sar(p.due)}.`; }
+  $('track').className = mood;
+  put($('verdict'), `<i><svg viewBox="0 0 24 24" class="line">${mood === 'ok' ? '<path d="M5 12.500l4.500 4.500L19 7.500"/>' : mood === 'over' ? '<path d="M12 5.500v8M12 18v.2"/>' : '<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.500"/>'}</svg></i><span><strong>${head}</strong><em>${say}</em></span>`);
+  const top = Math.max(1, ...p.days.map(x => Math.max(x.spent, x.cap))) * 1.06;
+  put($('tdays'), p.days.map((x, i) => `<i data-d="${x.d}" class="${i > p.at ? 'f' : ''}${p.budget && x.spent > x.cap ? ' o' : ''}"><s>${x.spent > 0 ? `<u style="height:${Math.max(5, x.spent / top * 100).toFixed(1)}%"></u>` : ''}${p.budget && p.pot > 0 ? `<b style="bottom:${(x.cap / top * 100).toFixed(1)}%"></b>` : ''}</s><em class="${i === p.at ? 'now' : ''}">${+x.d.slice(8)}</em></i>`).join(''));
+  tripShow = d => {
+    tripPick = d; const i = p.days.findIndex(x => x.d === d), x = p.days[i], rest = x.cap - x.spent, lim = x.cap > 0, ahead = i > p.at;
+    put($('tday'), `<span class="soft">${i === p.at ? 'اليوم، ' : ''}${longDay(d)}</span><span class="big num">${fmt(ahead ? x.cap : x.spent)} <small>${ahead ? 'ريال حد اليوم' : lim ? `من ${fmt(x.cap)} ريال` : 'ريال'}</small></span>${lim && !ahead ? `<b class="${rest < 0 ? 'bad' : ''}">${rest < 0 ? `زايد عن الحد ${fmt(-rest)} ريال` : `${i === p.at ? 'باقي لك اليوم' : 'وفّرت'} ${fmt(rest)} ريال`}</b>` : ''}`);
+    for (const e of $('tdays').children) e.classList.toggle('on', p.at >= 0 && e.dataset.d === d);
+  };
+  tripShow(p.days.some(x => x.d === tripPick) ? tripPick : (end ? p.days.reduce((a, x) => x.spent > a.spent ? x : a) : p.days[Math.max(0, p.at)]).d);
+  $('tday').hidden = p.at < 0; $('tdays').style.pointerEvents = p.at < 0 ? 'none' : '';
+  $('tdays').setAttribute('aria-label', `صرف كل يوم من ${daysWord(p.n)}. ` + p.days.filter((x, i) => i <= p.at).map(x => `${longDay(x.d)}: ${fmt(x.spent)}${p.budget ? ` من ${fmt(x.cap)}` : ''} ريال`).join('، '));
+  const wait = list.filter(t => t.noRate && !t.hide).length, live = p.at >= 0 && !end && p.budget && p.pot > 0;
+  $('tnext').textContent = [live && p.next > 0 && (mood === 'over' ? `عشان ترجع للميزانية، خل صرفك ${sar(p.next)} باليوم من بكرة.` : `حدك من بكرة ${sar(p.next)} باليوم.`), p.budget && p.book > 0 && p.pot > 0 && `الحجوزات ${sar(p.book)}، محسوبة من الميزانية وما تدخل في صرف اليوم.`].filter(Boolean).join(' ');
+  $('trate').hidden = !wait; $('trate').textContent = `${times(wait)} بعملة أجنبية ما انحسبت. حط سعر الصرف`;
+}
 function drawTrip() {
-  const tr = cfg.trip || {}, a = all.filter(t => t.inTrip), sp = a.filter(t => t.counts), now = today(), sd = d => `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]}`;
+  const tr = cfg.trip || {}, a = tripTx(), sp = a.filter(t => t.counts), tot = sum(sp), now = today(), sd = d => `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]}`;
   $('tnav').textContent = $('tname').textContent = tr.name || 'الرحلة';
   const wait = tr.from ? Math.round((new Date(tr.from) - new Date(now)) / 864e5) : 0; $('tlead').textContent = tr.from ? `من ${sd(tr.from)} إلى ${sd(tr.to || tr.from)}${wait > 0 ? `، باقي ${daysWord(wait)}` : ''}` : 'حدد تواريخ الرحلة من الإعداد';
-  roll($('ttotal'), sum(sp), n => `${fmt(n)} <span>ريال</span>`);
-  $('tsub').textContent = tr.from && now < tr.from ? 'الحجوزات اللي قبل السفر: افتح العملية واختر «تابعة للرحلة: نعم».' : '';
-  const left = tr.from ? Math.round((new Date(tr.to || tr.from) - new Date(now > tr.from ? now : tr.from)) / 864e5) + 1 : 0;
-  const c = group(sp, t => t.cat); slab($('tslab'), c, sum(sp), +tr.budget || 0, +tr.budget ? budgetWords(sum(sp), +tr.budget, left) : '<span><strong>حدد ميزانية الرحلة</strong></span>');
-  put($('tcats'), c.map(g => bar(g.k, NAME[g.k], g, c[0].sum, 0, 'disabled', sum(sp))).join('') || '<p class="soft">ما فيه مصاريف للرحلة إلى الآن.</p>');
+  roll($('ttotal'), tot, n => `${fmt(n)} <span>ريال</span>`);
+  $('tsub').textContent = wait > 0 ? 'الحجوزات اللي قبل السفر: افتح العملية واختر «تابعة للرحلة: نعم».' : '';
+  const c = group(sp, t => t.cat); slab($('tslab'), c, tot, +tr.budget || 0, +tr.budget ? budgetWords(tot, +tr.budget, 0) : '<span><strong>حدد ميزانية الرحلة</strong></span>');
+  drawTrack(tr, a, now);
+  put($('tcats'), c.map(g => bar(g.k, NAME[g.k], g, c[0].sum, 0, 'disabled', tot)).join('') || '<p class="soft">ما فيه مصاريف للرحلة إلى الآن.</p>');
   put($('tlist'), grouped(a) || '<p class="soft">بتظهر هنا عمليات الرحلة.</p>');
 }
 const cents = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -456,10 +507,11 @@ $('csv').onclick = async () => { const q = s => '"' + String(s ?? '').replace(/^
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets :active answer the finger on iPhone
 const buzz = document.createElement('label'); buzz.hidden = true; buzz.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.append(buzz); // the system's own light tap, on iPhones that allow it
 const tick = () => { if (navigator.vibrate) navigator.vibrate(8); else buzz.click(); };
-{ // slide along the month
-  const el = $('days'); let held = false; const at = e => { const r = el.getBoundingClientRect(), n = el.children.length, i = Math.max(0, Math.min(n - 1, Math.floor((r.right - e.clientX) / r.width * n))), d = el.children[i] && el.children[i].dataset.d; if (d && d !== dayPick) { dayShow(d); tick(); } };
+for (const [el, show, now] of [[$('days'), d => dayShow(d), () => dayPick], [$('tdays'), d => tripShow(d), () => tripPick]]) { // slide a finger along the days
+  let held = false; const at = e => { const r = el.getBoundingClientRect(), n = el.children.length, i = Math.max(0, Math.min(n - 1, Math.floor((r.right - e.clientX) / r.width * n))), d = el.children[i] && el.children[i].dataset.d; if (d && d !== now()) { show(d); tick(); } };
   el.onpointerdown = e => { held = true; at(e); }; el.onpointermove = e => { if (held || e.pointerType === 'mouse') at(e); }; el.onpointerup = el.onpointercancel = () => held = false;
 }
+$('trate').onclick = () => { go('setup'); const d = $('s-TRY').closest('details'); d.open = true; d.scrollIntoView({ block: 'center' }); };
 document.querySelectorAll('dialog:not(#dpair)').forEach(d => { // sheets: pull down or touch outside to close
   const g = document.createElement('i'); g.className = 'grab'; d.prepend(g); let y = null;
   g.onpointerdown = e => { y = e.clientY; g.setPointerCapture(e.pointerId); d.style.transition = 'none'; }; g.onpointermove = e => { if (y != null) d.style.transform = `translateY(${Math.max(0, e.clientY - y)}px)`; };
