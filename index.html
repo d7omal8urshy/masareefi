@@ -401,7 +401,7 @@ const draws = () => { const tr = cfg.trip || {}; return tr.from ? all.filter(t =
 const cashRate = () => { const got = [...(cfg.cash || []).filter(c => c.sar > 0 && c.try > 0).map(c => [c.try, c.sar]), ...draws().filter(t => exact(t) && !t.noRate).map(t => [exact(t), t.sar - (t.fees || 0)])], s = got.reduce((n, g) => n + g[1], 0); return s > 0 ? got.reduce((n, g) => n + g[0], 0) / s : market(); }, perSar = () => cashRate();
 function wallet() {
   const r = cashRate(), came = (cfg.cash || []).reduce((n, c) => n + c.try, 0) + draws().reduce((n, t) => n + (exact(t) || (t.sar - (t.fees || 0)) * market()), 0);
-  const went = all.filter(t => t.manual && t.inTrip && !t.hide && t.d >= (cfg.trip || {}).from).reduce((n, t) => n + (written(t) || t.sar * r), 0);
+  const went = all.filter(t => t.manual && t.inTrip && !t.hide && (written(t) || t.d >= (cfg.trip || {}).from)).reduce((n, t) => n + (written(t) || t.sar * r), 0);
   return { r, came, went, have: Math.round(came - went), any: !!((cfg.cash || []).length || draws().length) };
 }
 const onTrip = () => { const tr = cfg.trip || {}, n = today(); return !!tr.from && n >= tr.from && n <= nextDay(nextDay(tr.to || tr.from)); }; // two days more, for what was forgotten
@@ -409,7 +409,7 @@ const tripDay = () => { const tr = cfg.trip || {}, n = today(); return n > (tr.t
 function drawWallet() {
   const w = wallet(), l = n => `${fmt(Math.round(n))} ليرة`;
   put($('wsum'), !w.any && !w.went ? '<b>كم ليرة بتاخذ معك؟</b><em>ضيفها هنا، وكل ما تسجل صرف كاش تنقص منها.</em>' : !w.any ? `<b>صرفت كاش ${l(w.went)}</b><em>ضيف الليرات اللي أخذتها عشان يطلع لك كم باقي معك.</em>` : `<b class="big num">${l(w.have)}</b><em>${w.have < 0 ? 'سجلت صرف أكثر من الكاش اللي ضفته. عدّ كاشك عشان يتعدل.' : `${w.have > 0 ? `≈ ${fmt(Math.round(w.have / w.r))} ريال. ` : ''}${w.went >= 1 ? `صرفت ${fmt(Math.round(w.went))} من ${l(w.came)}.` : ''}`}</em>`);
-  $('w-count').hidden = !w.any; $('c-log').hidden = !onTrip() || !cashRate();
+  $('w-count').hidden = !w.any; $('c-log').hidden = !canLog() || !inLira();
 }
 async function saveCash(list) { await db.doc('app/settings').update({ cash: list }); }
 const newId = () => 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -426,11 +426,11 @@ let learned = {}; // the kind he gave a shop once stands for its next purchases
 const useOf = t => t.use || learned[t.key] || ({ food: CAFE.test(t.name) && !MEAL.test(t.name) ? 'cafe' : 'food', ride: 'ride', car: 'ride', shop: 'shop', fun: 'sight', grocery: 'grocery', cash: 'cash' })[t.cat] || (t.manual ? '' : there(t.name)) || 'other';
 const unsure = t => t.counts && !t.manual && !t.use && useOf(t) === 'other';
 const useGrid = on => USES.map(([k, n]) => `<button type="button" data-use="${k}"${on ? ` aria-pressed="${on === k}"` : ''}>${tile(k)}<span>${n}</span></button>`).join('');
-const canLog = () => { const tr = cfg.trip || {}; return !!tr.from && (today() < tr.from || onTrip()); }, inLira = () => onTrip() && cashRate() > 0;
+const canLog = () => { const tr = cfg.trip || {}; return !!tr.from && (today() < tr.from || onTrip()); }, inLira = () => cashRate() > 0; // always in lira; riyals only while no rate has arrived
 function openSpend(amount) {
   const tr = cfg.trip, l = inLira(), last = onTrip() ? tripDay() : today(); $('sp-title').textContent = l ? 'صرفت كاش' : 'صرف للرحلة'; $('sp-unit').textContent = l ? 'كم ليرة؟' : 'كم ريال؟'; $('sp-amt').value = amount ? fmt(amount) : '';
   $('sp-day').min = onTrip() ? tr.from : ''; $('sp-day').max = $('sp-day').value = last; $('sp-err').textContent = '';
-  $('sp-say').textContent = l ? 'للكاش بس. اللي تدفعه ببطاقة الأهلي ينضاف لحاله من رسالة البنك.' : 'ينخصم من ميزانية الرحلة. للكاش بس، واللي تدفعه بالبطاقة افتح عمليته واختر «تابعة للرحلة: نعم».';
+  $('sp-say').textContent = onTrip() ? 'للكاش بس. اللي تدفعه ببطاقة الأهلي ينضاف لحاله من رسالة البنك.' : 'ينخصم من ميزانية الرحلة. للكاش بس، واللي تدفعه بالبطاقة افتح عمليته واختر «تابعة للرحلة: نعم».';
   put($('spots'), useGrid()); sayWorth(); $('dspend').showModal(); if (!amount) $('sp-amt').focus({ preventScroll: true });
 }
 const sayWorth = () => { const n = num($('sp-amt').value); $('sp-sar').textContent = n && inLira() ? `≈ ${fmt(n / cashRate())} ريال` : ''; };
@@ -679,7 +679,7 @@ $('fcount').onsubmit = async e => {
     $('dcount').close();
   } catch (x) { $('co-err').textContent = fail(x); }
 };
-$('m-cash').onclick = () => { if (inLira()) { $('dmenu').close(); openSpend(); } else openAdd(true); };
+$('m-cash').onclick = () => { if (onTrip() && inLira()) { $('dmenu').close(); openSpend(); } else openAdd(true); };
 $('thotel').onclick = () => { go('setup'); $('s-thotel').scrollIntoView({ block: 'center' }); $('s-thotel').focus({ preventScroll: true }); };
 addEventListener('masareefi-sync', e => { if (!e.detail.busy && e.detail.ok) freshRate(); });
 $('trate').onclick = () => { go('setup'); const d = $('s-TRY').closest('details'); d.open = true; d.scrollIntoView({ block: 'center' }); };
