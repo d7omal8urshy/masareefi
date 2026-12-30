@@ -14,7 +14,7 @@ const put = (p, d) => {
 // One request does both ways: send what changed here, get the messages and the stored data. The key travels in the body, never in an address.
 async function sync() {
   if (!link) return; if (busy) return busy.then(() => Object.keys(queue).length ? sync() : 0);
-  const sent = queue;
+  const sent = queue, say = (busy, ok) => dispatchEvent(new CustomEvent('masareefi-sync', { detail: { busy, ok } })); say(true);
   busy = (async () => {
     try {
       const r = await fetch(link.u, { method: 'POST', body: JSON.stringify({ k: link.k, w: sent }) }), j = await r.json();
@@ -27,7 +27,7 @@ async function sync() {
       last = ''; watchers.forEach(h => h({ type: 'data', result: { payload: { values: rows } } }));
     } catch (e) { last = e.message === 'key' ? 'رمز الربط ما عاد يشتغل' : 'ما فيه اتصال، هذي آخر بيانات محفوظة'; watchers.forEach(h => h({ type: 'error', error: { code: last } })); }
   })();
-  await busy; busy = null;
+  await busy; busy = null; say(false, !last);
 }
 // The dashboard's address comes from the owner's own sheet, so it is never part of the public code
 const dash = () => { const u = read(DASH, ''), a = document.getElementById('s-dash'); if (a && /^https:\/\/docs\.google\.com\/spreadsheets\//.test(u)) { a.href = u; a.hidden = false; } };
@@ -37,7 +37,7 @@ const doc = p => ({ set: async d => put(p, structuredClone(d)), update: async d 
 const collection = c => ({ onSnapshot: f => listen(() => f({ docs: Object.keys(data).filter(k => k.startsWith(c + '/')).map(k => snap(k, data[k])), metadata: { fromCache: false } })) });
 const mcp = { watchTool: (s, t, i, h) => { watchers.add(h); if (rows) queueMicrotask(() => h({ type: 'data', result: { payload: { values: rows } } })); sync(); const id = setInterval(() => document.hidden || sync(), 60000); return () => { watchers.delete(h); clearInterval(id); }; } };
 window.claude = { use: async n => n === 'db' ? { doc, collection } : n === 'mcp' ? mcp : null };
-addEventListener('visibilitychange', () => document.hidden || sync()); addEventListener('online', sync);
+addEventListener('visibilitychange', () => document.hidden || sync()); addEventListener('online', sync); addEventListener('masareefi-pull', sync);
 navigator.storage?.persist?.().catch(() => {});
 
 // First run on a phone: paste the pairing code once
