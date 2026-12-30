@@ -18,7 +18,7 @@ label{display:block;margin-top:14px;font-size:14px;color:var(--soft)}label>input
 .main{background:var(--accent);color:light-dark(#fff,#10202a);border-radius:12px;padding:10px 20px;font-weight:600}.ghost{border:1px solid var(--line);border-radius:12px;padding:8px 16px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-body{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(110px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}</style></head><body>
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(110px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}#s-dash:not([hidden]){display:flex;align-items:center;justify-content:center;min-height:48px;border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;font-weight:600}</style></head><body>
 
 <style>
 header{display:flex;align-items:center;gap:4px;padding-top:14px}header h1{font-size:18px;font-weight:600;margin:0;flex:1;text-align:center}
@@ -81,7 +81,7 @@ header button{width:44px;font-size:24px;line-height:1}
       <details><summary>أسعار الصرف</summary><p class="soft">تُستخدم إذا الرسالة ما فيها المبلغ بالريال. كم ريال تساوي الوحدة؟</p><div class="two"><label>ليرة تركية<input id="s-TRY" inputmode="decimal"></label><label>دولار<input id="s-USD" inputmode="decimal"></label><label>يورو<input id="s-EUR" inputmode="decimal"></label><label>باوند<input id="s-GBP" inputmode="decimal"></label></div></details>
       <details><summary>أسماء بطاقاتك</summary><div class="two" id="s-cards"></div></details>
     </div>
-    <p style="margin-top:16px"><button class="main" id="s-save" style="width:100%">حفظ</button></p>
+    <p style="margin-top:16px"><button class="main" id="s-save" style="width:100%">حفظ</button></p><p style="margin:10px 0 0"><a id="s-dash" hidden target="_blank" rel="noopener noreferrer">لوحة الإحصاء في قوقل شيت</a></p>
   </form>
   <h2>رسائل البنك</h2><div class="card"><p id="link" style="margin:0"></p><div id="bad"></div></div>
   <p style="margin-top:14px"><button type="button" class="ghost" id="csv">نسخ كل العمليات CSV</button></p>

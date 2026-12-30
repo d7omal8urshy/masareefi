@@ -1,7 +1,7 @@
 // Standalone storage for the app: everything lives on this phone, and a private link (kept only on the phone)
 // brings in new bank messages and keeps a copy of the data in the owner's own Google Sheet.
 {
-const DATA = 'masareefi-data', ROWS = 'masareefi-rows', LINK = 'masareefi-link', QUEUE = 'masareefi-queue';
+const DATA = 'masareefi-data', ROWS = 'masareefi-rows', LINK = 'masareefi-link', QUEUE = 'masareefi-queue', DASH = 'masareefi-dash';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { throw { code: 'quota_exceeded' }; } };
 let data = read(DATA, {}), rows = read(ROWS, null), link = read(LINK, null), queue = read(QUEUE, {}), busy = null, last = '';
@@ -23,11 +23,14 @@ async function sync() {
       const next = { ...j.docs }; for (const p in queue) queue[p] ? next[p] = queue[p] : delete next[p];
       if (JSON.stringify(next) !== JSON.stringify(data)) { save(DATA, next); data = next; tell(); }
       if (JSON.stringify(j.rows) !== JSON.stringify(rows)) save(ROWS, rows = j.rows);
+      if (j.u && j.u !== read(DASH, '')) { save(DASH, j.u); dash(); }
       last = ''; watchers.forEach(h => h({ type: 'data', result: { payload: { values: rows } } }));
     } catch (e) { last = e.message === 'key' ? 'رمز الربط ما عاد يشتغل' : 'ما فيه اتصال، هذي آخر بيانات محفوظة'; watchers.forEach(h => h({ type: 'error', error: { code: last } })); }
   })();
   await busy; busy = null;
 }
+// The dashboard's address comes from the owner's own sheet, so it is never part of the public code
+const dash = () => { const u = read(DASH, ''), a = document.getElementById('s-dash'); if (a && /^https:\/\/docs\.google\.com\/spreadsheets\//.test(u)) { a.href = u; a.hidden = false; } };
 const snap = (p, d) => ({ id: p.split('/').pop(), exists: !!d, data: () => d && structuredClone(d), metadata: { fromCache: false } });
 const listen = f => { subs.add(f); queueMicrotask(f); return () => subs.delete(f); };
 const doc = p => ({ set: async d => put(p, structuredClone(d)), update: async d => { if (!data[p]) throw { code: 'invalid_argument' }; put(p, { ...data[p], ...structuredClone(d) }); }, delete: async () => put(p, null), onSnapshot: f => listen(() => f(snap(p, data[p]))) });
@@ -40,7 +43,7 @@ navigator.storage?.persist?.().catch(() => {});
 // First run on a phone: paste the pairing code once
 const pair = code => { try { const o = JSON.parse(atob(code.trim().replace(/-/g, '+').replace(/_/g, '/'))); return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(o.u) && o.k?.length >= 32 ? o : null; } catch { return null; } };
 addEventListener('DOMContentLoaded', () => {
-  if (link) return;
+  dash(); if (link) return;
   const box = document.getElementById('dpair'); box.addEventListener('cancel', e => e.preventDefault()); box.showModal();
   document.getElementById('fpair').onsubmit = async e => {
     e.preventDefault(); const err = document.getElementById('p-err'), o = pair(document.getElementById('p-code').value);
