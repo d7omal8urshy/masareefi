@@ -146,7 +146,8 @@ const shift = (k, n) => { const [y, m] = k.split('-').map(Number), d = new Date(
 const daysOf = k => { const [y, m] = k.split('-').map(Number), out = [], end = opens(y, m + 1), [a, b, c] = opens(y, m).split('-').map(Number); for (let d = new Date(a, b - 1, c); day(d) < end; d.setDate(d.getDate() + 1)) out.push(day(d)); return out; };
 function stamp(v) { // the form's own time stamp, only for a message with no date in it
   const m = clean(v).match(/(\d{1,4})[/-](\d{1,2})[/-](\d{1,4})/); if (!m) return null;
-  let [a, b, c] = [+m[1], +m[2], +m[3]]; if (a > 31) return `${a}-${P(b)}-${P(c)}T00:00`; if (a > 12) [a, b] = [b, a]; return `${c}-${P(a)}-${P(b)}T00:00`;
+  const h = clean(v).match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]m|[صم](?![\u0600-\u06ff]))?/i), hh = h ? +h[1] % (h[3] ? 12 : 24) + (/^[pم]/i.test(h[3] || '') ? 12 : 0) : 0, T = `T${P(hh)}:${h ? h[2] : '00'}`;
+  let [a, b, c] = [+m[1], +m[2], +m[3]]; if (a > 31) return `${a}-${P(b)}-${P(c)}${T}`; if (a > 12) [a, b] = [b, a]; return `${c}-${P(a)}-${P(b)}${T}`;
 }
 // His main account carries the balance; the second one is topped up from it, so its purchases were already paid for by the transfer.
 const has = (v, n) => !!n && String(v || '').includes(n);
@@ -158,7 +159,7 @@ function kindOf(t) { // 'out' main to second, 'back' second to main, 'sub' anyth
 }
 function build() {
   const seen = new Map(); bad = [];
-  const put = (raw, at, src) => { const t = parseSMS(raw, at); if (seen.has(t.id)) return; if (t.skip) { seen.set(t.id, null); if (!/رمز|مرفوض/.test(t.skip)) bad.push({ raw: noBalance(raw), why: t.skip }); return; } seen.set(t.id, { ...t, src, raw: noBalance(raw), head: /^حوالة صادرة داخلية[^\n]*\n\s*من/.test(clean(raw)) ? 'typed' : '' }); };
+  const put = (raw, at, src) => { const t = parseSMS(raw, at); if (seen.has(t.id)) return; if (t.skip) { seen.set(t.id, null); if (!/رمز|مرفوض/.test(t.skip)) bad.push({ raw: noBalance(raw), why: t.skip }); return; } if (t.own && !t.from && !t.to) [t.from, t.to] = [cfg.main || '', cfg.sub || '']; seen.set(t.id, { ...t, src, raw: noBalance(raw), head: /^حوالة صادرة داخلية[^\n]*\n\s*من/.test(clean(raw)) ? 'typed' : '' }); };
   for (const r of rows) { const c = (r || []).slice(1).find(x => x); if (c) put(c, stamp(r[0]), 'sheet'); }
   for (const d of own) d.raw ? put(d.raw, d.at, 'own') : seen.set(d.id, { id: d.id, kind: 'buy', amount: d.amount, cur: 'SAR', fees: 0, name: d.name, card: '', at: d.when + 'T12:00', cat: d.cat, src: 'own', manual: true });
   const acctOf = {}; for (const t of seen.values()) if (t && t.card && t.from && t.kind !== 'cardpay') acctOf[t.card] = t.from; // some messages name only the card
@@ -177,8 +178,13 @@ function build() {
   // The bank may report both ends of one internal transfer: keep one
   // A transfer typed with the button gives way to the bank's own message for it (same amount, a day apart at most)
   const typed = t => t.src === 'own' && t.kind === 'move' && t.from && kindOf(t) === 'out' && t.head === 'typed';
-  all = all.filter(t => !(typed(t) && all.some(x => x !== t && !typed(x) && kindOf(x) === 'out' && x.amount === t.amount && Math.abs(new Date(x.d) - new Date(t.d)) <= 864e5)));
   all = all.filter(t => !(t.kind === 'in' && ['out', 'back'].includes(kindOf(t)) && all.some(x => x.kind === 'move' && kindOf(x) === kindOf(t) && x.d === t.d && x.amount === t.amount)));
+  // Each weaker record gives way to one stronger record of the same amount, so two real transfers of the same amount both stay
+  const give = (weak, strong, ms, when) => { const used = new Set(), gone = new Set(); for (const w of weak) { const s = strong.find(x => !used.has(x) && x.amount === w.amount && Math.abs(new Date(x[when]) - new Date(w[when])) <= ms); if (s) { used.add(s); gone.add(w); } } all = all.filter(t => !gone.has(t)); };
+  const outs = f => all.filter(t => kindOf(t) === 'out' && f(t));
+  const codes = outs(t => t.own); all = all.filter(t => !(t.own && codes.some(x => x.at > t.at && x.amount === t.amount && new Date(x.at) - new Date(t.at) <= 6e5))); // a code asked for again
+  give(outs(t => t.own), outs(t => !t.own && !typed(t)), 18e5, 'at'); // the bank's own confirmation came too
+  give(outs(typed), outs(t => !typed(t)), 864e5, 'd');
 }
 const sum = a => a.reduce((s, t) => s + t.sar, 0);
 function group(a, f) { const m = new Map(); for (const t of a) { const k = f(t), g = m.get(k) || { k, n: 0, sum: 0, name: t.name }; g.n++; g.sum += t.sar; m.set(k, g); } return [...m.values()].sort((x, y) => y.sum - x.sum); }
@@ -308,10 +314,11 @@ $('fhouse').onsubmit = async e => {
   if (all.some(t => t.id === id)) { $('h-err').textContent = 'هذا التحويل مسجل من قبل.'; return; }
   try { await db.doc('tx/' + id).set({ raw, at: `${d}T${hm}` }); $('dhouse').close(); } catch (x) { $('h-err').textContent = fail(x); }
 };
+const nowAt = () => { const n = new Date(); return `${day(n)}T${P(n.getHours())}:${P(n.getMinutes())}`; };
 $('fadd').onsubmit = async e => {
   e.preventDefault(); if (!db) { $('a-err').textContent = 'الحفظ غير متاح الآن، انتظر لحظة وجرّب.'; return; }
   const jobs = [], text = $('a-sms').value.trim();
-  if (text) for (const s of splitSMS(text)) { const t = parseSMS(s); if (!t.skip && !all.some(x => x.id === t.id)) jobs.push([t.id, { raw: noBalance(s), at: t.at || today() + 'T12:00' }]); }
+  if (text) for (const s of splitSMS(text)) { const t = parseSMS(s); if (!t.skip && !all.some(x => x.id === t.id)) jobs.push([t.id, { raw: noBalance(s), at: t.at || nowAt() }]); }
   else { const a = num($('a-amt').value); if (!a) { $('a-err').textContent = 'اكتب المبلغ أو الصق رسالة.'; return; } jobs.push(['h' + Date.now().toString(36), { amount: a, name: $('a-name').value.trim() || NAME[$('a-cat').value], cat: $('a-cat').value, when: $('a-day').value || today() }]); }
   if (!jobs.length) { $('a-err').textContent = 'هذي العمليات مسجلة من قبل، أو الرسالة مو عملية شراء.'; return; }
   try { for (const [id, d] of jobs) await db.doc('tx/' + id).set(d); $('dadd').close(); } catch (x) { $('a-err').textContent = fail(x); }

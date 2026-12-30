@@ -48,7 +48,9 @@ function keyOf(name) { return String(name || '').toLowerCase().replace(/[^\p{L}\
 function parseSMS(raw, received) {
   const t = clean(raw), id = idOf(raw);
   if (!t) return { id, skip: 'فاضية' };
-  if (/رمز|otp|كلمة (المرور|مرور|السر)|رقم سري|one.?time|verification|passcode|لا تشارك/i.test(t)) return { id, skip: 'رمز تحقق' };
+  // For a move between his own accounts the bank may send only the activation code message: it names the amount, not the accounts
+  const own = /^\s*(?:تحويل|حوالة) بين حساباتي\s*$/m.test(t);
+  if (!own && /رمز|otp|كلمة (المرور|مرور|السر)|رقم سري|one.?time|verification|passcode|لا تشارك/i.test(t)) return { id, skip: 'رمز تحقق' };
   if (/مرفوض|رفض|لم تتم|لم يتم|غير كاف|declined|rejected|فشل/i.test(t)) return { id, skip: 'عملية مرفوضة' };
   const lines = t.split('\n'), head = lines[0];
 
@@ -68,7 +70,7 @@ function parseSMS(raw, received) {
 
   let kind = 'buy';
   if (/استرداد|استرجاع|مسترد|عكس|refund|revers/i.test(t)) kind = 'refund';
-  else if (/بين حساباتك/.test(t)) kind = 'move'; // one message names both ends
+  else if (own || /بين حساباتك/.test(t)) kind = 'move'; // one message names both ends
   else if (/راتب|ايداع|إيداع|واردة|وارد|salary|deposit|incoming/i.test(t)) kind = 'in';
   else if (/قسط|تمويل/i.test(head)) kind = 'loan';
   else if (/شراء|purchase|pos\b/i.test(head)) kind = 'buy';
@@ -97,6 +99,7 @@ function parseSMS(raw, received) {
   if ((kind === 'in' || kind === 'refund') && from && !to && /^حساب/m.test(t)) [from, to] = ['', from]; // "حساب1234*" is where the money landed
   if (kind === 'in' && !names.length && /راتب|رواتب|salary/i.test(t)) name = 'الراتب';
   if (kind === 'cardpay') name = 'سداد الفيزا' + (card ? ' *' + card : '');
+  if (own) name = 'تحويل بين حساباتي';
   if (!name) name = kind === 'cash' ? 'صراف' : head.replace(/[:：].*/, '').slice(0, 40);
 
   // The bank writes day/month/year; a four-digit year first means year-month-day.
@@ -109,10 +112,11 @@ function parseSMS(raw, received) {
   }
   let cat = kind === 'in' ? 'income' : kind === 'cash' ? 'cash' : kind === 'move' ? (guess(name) === 'move' ? 'move' : 'family') : kind === 'cardpay' ? 'card' : kind === 'loan' ? 'loan' : guess(name);
   if (kind === 'bill' && cat === 'other') cat = 'bills';
-  return { id, kind, amount: pick.n, cur: pick.c, fees, foreign: foreign && foreign !== pick ? foreign.n + ' ' + foreign.c : '', name, card, from, to, credit: /ائتمان|credit/i.test(t) && (kind === 'buy' || kind === 'refund'), online: /انترنت|إنترنت|online|internet/i.test(head), at: at || received || null, cat };
+  return { id, own, kind, amount: pick.n, cur: pick.c, fees, foreign: foreign && foreign !== pick ? foreign.n + ' ' + foreign.c : '', name, card, from, to, credit: /ائتمان|credit/i.test(t) && (kind === 'buy' || kind === 'refund'), online: /انترنت|إنترنت|online|internet/i.test(head), at: at || received || null, cat };
 }
 // A pasted block can hold several messages: blank line, or a new line that opens like a bank message.
 function splitSMS(text) {
-  return String(text || '').replace(/\r/g, '').split(/\n\s*\n|\n(?=\s*(?:شراء|خصم|سحب|حوالة|إيداع|ايداع|سداد|استرداد|راتب|تحويل)[^\n]*\n)/).map(s => s.trim()).filter(Boolean);
+  return String(text || '').replace(/\r/g, '').split(/\n\s*\n|\n(?=\s*(?:شراء|خصم|سحب|حوالة|إيداع|ايداع|سداد|استرداد|راتب|تحويل)[^\n]*\n)/).map(s => s.trim()).filter(Boolean)
+    .reduce((a, s) => { const p = a[a.length - 1]; p && !p.includes('\n') && /رمز/.test(p) ? a[a.length - 1] = p + '\n' + s : a.push(s); return a; }, []); // a code line belongs to the message under it
 }
 if (typeof module !== 'undefined') module.exports = { noBalance, parseSMS, idOf, splitSMS, guess, keyOf, clean, CATS };
