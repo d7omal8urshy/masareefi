@@ -133,7 +133,7 @@ const num = v => { const n = parseFloat(clean(v).replace(/,/g, '')); return n > 
 const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], DAY = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
 const longDay = s => { const [y, m, d] = s.split('-').map(Number); return `${DAY[new Date(y, m - 1, d).getDay()]} ${d} ${MON[m - 1]}`; };
 let db = null, mcp = null, own = [], edits = {}, shops = {}, cfg = {}, cfgOk = false, cfgHas = false, rows = [], sheet = 'wait', stop = null, watching = '';
-let all = [], bad = [], view = 'month', month = null, picked = null, cur = null, ready = false;
+let all = [], apart = [], bad = [], view = 'month', month = null, picked = null, cur = null, ready = false;
 
 // ---- data
 const start = () => Math.min(28, Math.max(1, +cfg.start || 1));
@@ -157,6 +157,7 @@ function kindOf(t) { // 'out' main to second, 'back' second to main, 'sub' anyth
   if (has(t.from, S) && has(t.to, M) && (t.kind === 'move' || t.kind === 'in')) return 'back';
   return has(t.from, S) || has(t.to, S) ? 'sub' : '';
 }
+const newest = (a, b) => a.at < b.at ? 1 : a.at > b.at ? -1 : 0, listed = () => [...all, ...apart].sort(newest); // everything that arrived, counted or not
 function build() {
   const seen = new Map(); bad = [];
   const put = (raw, at, src) => { const t = parseSMS(raw, at); if (seen.has(t.id)) return; if (t.skip) { seen.set(t.id, null); if (!/رمز|مرفوض/.test(t.skip)) bad.push({ raw: noBalance(raw), why: t.skip }); return; } if (t.own && !t.from && !t.to) [t.from, t.to] = [cfg.main || '', cfg.sub || '']; seen.set(t.id, { ...t, src, raw: noBalance(raw), head: /^حوالة صادرة داخلية[^\n]*\n\s*من/.test(clean(raw)) ? 'typed' : '' }); };
@@ -167,14 +168,16 @@ function build() {
   const trip = cfg.trip || {}, only = cfg.scope === 'main' && !!cfg.main; // only: spending is whatever leaves the main account
   // The iPhone forwards every message with an amount in it, other banks' too: count one only if it names the main account
   if (only) for (const [id, t] of seen) if (t && !t.manual && !t.credit && !kindOf(t) && ['buy', 'refund', 'cash', 'bill', 'in'].includes(t.kind) && !has(t.from, cfg.main) && !has(t.to, cfg.main)) { seen.set(id, null); bad.push({ raw: t.raw, why: 'ما فيها رقم حسابك الأساسي' }); }
-  all = [...seen.values()].filter(t => t && !(only && (t.credit || kindOf(t) === 'sub'))).map(t => {
+  const dress = t => {
     const e = edits[t.id] || {}, key = keyOf(t.name), rate = t.cur === 'SAR' ? 1 : +(cfg.rates || {})[t.cur] || 0;
     const dir = kindOf(t), inner = dir === 'out' || dir === 'back';
     const cat = e.cat || (inner && (only ? 'house' : 'move')) || (t.kind === 'cardpay' && (only ? 'card' : 'move')) || (t.kind !== 'in' && !t.manual && shops[key]) || t.cat, at = t.at || today() + 'T00:00', d = at.slice(0, 10);
     const inTrip = e.trip === 'yes' || (e.trip !== 'no' && trip.from && d >= trip.from && d <= (trip.to || trip.from));
     const sar = (t.amount * rate + (t.fees || 0)) * (t.kind === 'refund' || (only && dir === 'back') ? -1 : 1);
-    return { ...t, name: inner ? (dir === 'back' ? 'رجوع من حساب ' : 'تحويل لحساب ') + cfg.sub : t.name, key, cat, at, d, inTrip: !!inTrip, note: e.note || '', hide: !!e.hide, edit: e, sar, noRate: !rate, counts: !e.hide && !!rate && cat !== 'move' && cat !== 'income' };
-  }).sort((a, b) => a.at < b.at ? 1 : a.at > b.at ? -1 : 0);
+    const off = only && (t.credit || dir === 'sub'); // bought with the second account or the credit card: shown, never counted
+    return { ...t, off, name: inner ? (dir === 'back' ? 'رجوع من حساب ' : 'تحويل لحساب ') + cfg.sub : t.name, key, cat, at, d, inTrip: !!inTrip, note: e.note || '', hide: !!e.hide, edit: e, sar, noRate: !rate, counts: !off && !e.hide && !!rate && cat !== 'move' && cat !== 'income' };
+  }, every = [...seen.values()].filter(Boolean).map(dress).sort(newest);
+  all = every.filter(t => !t.off); apart = every.filter(t => t.off);
   // The bank may report both ends of one internal transfer: keep one
   // A transfer typed with the button gives way to the bank's own message for it (same amount, a day apart at most)
   const typed = t => t.src === 'own' && t.kind === 'move' && t.from && kindOf(t) === 'out' && t.head === 'typed';
@@ -191,7 +194,7 @@ function group(a, f) { const m = new Map(); for (const t of a) { const k = f(t),
 
 // ---- drawing
 const bar = (label, g, top, limit, attr, whole) => `<button ${attr} class="${limit && g.sum > limit ? 'over' : ''}"><span><bdi><b>${esc(label)}</b></bdi> <em>${whole > 0 ? (g.sum > 0 && g.sum / whole < .01 ? 'أقل من 1' : Math.round(g.sum / whole * 100)) + '%' : g.n === 1 ? 'عملية' : g.n === 2 ? 'عمليتين' : g.n < 11 ? g.n + ' عمليات' : g.n + ' عملية'}</em></span><span class="num">${fmt(g.sum)}${limit ? ` <em>من ${fmt(limit)}</em>` : ''}</span><span class="t"><i style="width:${Math.max(0, Math.min(100, g.sum / (limit || top) * 100))}%"></i></span></button>`;
-const row = t => `<button class="row ${t.counts ? '' : 'out'}" data-id="${esc(t.id)}"><b><bdi>${esc(t.name)}</bdi></b><span class="num">${t.sar < 0 || t.cat === 'income' ? '+' : ''}${t.noRate ? fmt(t.amount) + ' ' + esc(t.cur) : fmt(Math.abs(t.sar))}</span><small>${esc(NAME[t.cat] || t.cat)}${t.card ? ' · ' + esc((cfg.cards || {})[t.card] || '*' + t.card) : ''}${t.inTrip ? ' · ' + esc((cfg.trip || {}).name || 'رحلة') : ''}${t.noRate ? ' · يحتاج سعر صرف' : ''}${t.hide ? ' · غير محسوبة' : ''}${t.fees ? ' · منها رسوم ' + fmt(t.fees) : ''}${t.note ? ' · ' + esc(t.note) : ''}</small></button>`;
+const row = t => `<button class="row ${t.counts ? '' : 'out'}" data-id="${esc(t.id)}"><b><bdi>${esc(t.name)}</bdi></b><span class="num">${t.sar < 0 || t.cat === 'income' ? '+' : ''}${t.noRate ? fmt(t.amount) + ' ' + esc(t.cur) : fmt(Math.abs(t.sar))}</span><small>${esc(NAME[t.cat] || t.cat)}${t.card ? ' · ' + esc((cfg.cards || {})[t.card] || '*' + t.card) : ''}${t.inTrip ? ' · ' + esc((cfg.trip || {}).name || 'رحلة') : ''}${t.noRate ? ' · يحتاج سعر صرف' : ''}${t.hide || t.off ? ' · غير محسوبة' : ''}${t.fees ? ' · منها رسوم ' + fmt(t.fees) : ''}${t.note ? ' · ' + esc(t.note) : ''}</small></button>`;
 function slab(el, spent, budget, left, none) {
   if (!budget) { el.innerHTML = `<strong>${none}</strong>عشان تعرف كم تقدر تصرف باليوم`; return; }
   const rest = budget - spent;
@@ -221,15 +224,15 @@ function drawMonth() {
   $('cats').innerHTML = c.map(g => bar(NAME[g.k] || g.k, g, c[0].sum, +lim[g.k], `data-cat="${esc(g.k)}"`, tot)).join('') || '<p class="soft">أول ما توصل عملية بتظهر هنا.</p>';
   $('shops').innerHTML = s.map(g => bar(g.name, g, s[0].sum, 0, `data-shop="${esc(g.name)}"`)).join('') || '<p class="soft" style="margin:10px 0">ما فيه مشتريات إلى الآن.</p>';
   const mv = inM.filter(t => t.cat === 'move' && !t.hide && !['out', 'back'].includes(kindOf(t))), inc = inM.filter(t => t.cat === 'income' && !t.hide), tr = inM.filter(t => t.counts && t.inTrip), nr = inM.filter(t => t.noRate && !t.hide);
-  const topped = sum(inM.filter(t => kindOf(t) === 'out')) - sum(inM.filter(t => kindOf(t) === 'back')), subSp = sum(inM.filter(t => t.counts && kindOf(t) === 'sub'));
-  $('aside').textContent = [cfg.scope !== 'main' && (topped || subSp) && `حساب ${cfg.sub}: حوّلت له ${fmt(topped)} وصرفت منه ${fmt(subSp)} ريال هذا الشهر.`,tr.length && `${(cfg.trip || {}).name || 'الرحلة'}: ${fmt(sum(tr))} ريال، محسوبة في ميزانيتها لحالها.`, mv.length && `تحويلات ثانية: ${fmt(sum(mv))} ريال، مو محسوبة من المصاريف.`, inc.length && `دخل: ${fmt(sum(inc))} ريال.`, nr.length && `${nr.length} عملية بعملة أجنبية تنتظر سعر الصرف في الإعداد.`].filter(Boolean).join(' ');
+  const topped = sum(inM.filter(t => kindOf(t) === 'out')) - sum(inM.filter(t => kindOf(t) === 'back')), subSp = sum(inM.filter(t => t.counts && kindOf(t) === 'sub')), subOff = sum(apart.filter(t => monthOf(t.d) === month && kindOf(t) === 'sub' && !t.noRate && !['income', 'move'].includes(t.cat)));
+  $('aside').textContent = [cfg.scope !== 'main' && (topped || subSp) && `حساب ${cfg.sub}: حوّلت له ${fmt(topped)} وصرفت منه ${fmt(subSp)} ريال هذا الشهر.`, cfg.scope === 'main' && subOff && `حساب ${cfg.sub}: صرفت منه ${fmt(subOff)} ريال هذا الشهر، وما ينحسب لأن تحويلك له محسوب.`, tr.length && `${(cfg.trip || {}).name || 'الرحلة'}: ${fmt(sum(tr))} ريال، محسوبة في ميزانيتها لحالها.`, mv.length && `تحويلات ثانية: ${fmt(sum(mv))} ريال، مو محسوبة من المصاريف.`, inc.length && `دخل: ${fmt(sum(inc))} ريال.`, nr.length && `${nr.length} عملية بعملة أجنبية تنتظر سعر الصرف في الإعداد.`].filter(Boolean).join(' ');
 }
 function grouped(a) { let h = '', last = ''; for (const t of a) { if (t.d !== last) { last = t.d; h += `<h3><span>${longDay(t.d)}</span><span class="num">${fmt(sum(a.filter(x => x.d === last && x.counts)))}</span></h3>`; } h += row(t); } return h; }
 function drawList() {
-  const cards = [...new Set(all.map(t => t.card).filter(Boolean))], kc = $('fcat').value, kd = $('fcard').value, q = keyOf($('q').value);
+  const every = listed(), cards = [...new Set(every.map(t => t.card).filter(Boolean))], kc = $('fcat').value, kd = $('fcard').value, q = keyOf($('q').value);
   $('fcat').innerHTML = '<option value="">كل التصنيفات</option>' + CATS.map(([k, n]) => `<option value="${k}">${n}</option>`).join(''); $('fcat').value = kc;
   $('fcard').innerHTML = '<option value="">كل البطاقات</option>' + cards.map(c => `<option value="${esc(c)}">${esc((cfg.cards || {})[c] || '*' + c)}</option>`).join(''); $('fcard').value = cards.includes(kd) ? kd : '';
-  const a = all.filter(t => (q ? t.key.includes(q) || keyOf(t.note).includes(q) : monthOf(t.d) === month) && (!kc || t.cat === kc) && (!$('fcard').value || t.card === kd));
+  const a = every.filter(t => (q ? t.key.includes(q) || keyOf(t.note).includes(q) : monthOf(t.d) === month) && (!kc || t.cat === kc) && (!$('fcard').value || t.card === kd));
   $('lsum').textContent = a.length ? `${a.length} عملية، مجموعها ${fmt(sum(a.filter(t => t.counts)))} ريال${q ? ' (كل الأشهر)' : ''}` : 'ما فيه عمليات بهذا الاختيار';
   $('list').innerHTML = grouped(a.slice(0, 300));
 }
@@ -318,15 +321,15 @@ const nowAt = () => { const n = new Date(); return `${day(n)}T${P(n.getHours())}
 $('fadd').onsubmit = async e => {
   e.preventDefault(); if (!db) { $('a-err').textContent = 'الحفظ غير متاح الآن، انتظر لحظة وجرّب.'; return; }
   const jobs = [], text = $('a-sms').value.trim();
-  if (text) for (const s of splitSMS(text)) { const t = parseSMS(s); if (!t.skip && !all.some(x => x.id === t.id)) jobs.push([t.id, { raw: noBalance(s), at: t.at || nowAt() }]); }
+  if (text) for (const s of splitSMS(text)) { const t = parseSMS(s); if (!t.skip && !listed().some(x => x.id === t.id)) jobs.push([t.id, { raw: noBalance(s), at: t.at || nowAt() }]); }
   else { const a = num($('a-amt').value); if (!a) { $('a-err').textContent = 'اكتب المبلغ أو الصق رسالة.'; return; } jobs.push(['h' + Date.now().toString(36), { amount: a, name: $('a-name').value.trim() || NAME[$('a-cat').value], cat: $('a-cat').value, when: $('a-day').value || today() }]); }
   if (!jobs.length) { $('a-err').textContent = 'هذي العمليات مسجلة من قبل، أو الرسالة مو عملية شراء.'; return; }
   try { for (const [id, d] of jobs) await db.doc('tx/' + id).set(d); $('dadd').close(); } catch (x) { $('a-err').textContent = fail(x); }
 };
-document.addEventListener('click', e => { const b = e.target.closest('.row'); if (!b) return; cur = all.find(t => t.id === b.dataset.id); if (!cur) return;
-  $('e-name').textContent = cur.name; $('e-info').textContent = `${fmt(cur.amount)} ${cur.cur === 'SAR' ? 'ريال' : cur.cur}${cur.fees ? ` + رسوم ${fmt(cur.fees)}` : ''}${cur.foreign ? ` (${cur.foreign})` : ''}، ${longDay(cur.d)}${cur.manual ? '' : ' ' + cur.at.slice(11)}`;
+document.addEventListener('click', e => { const b = e.target.closest('.row'); if (!b) return; cur = listed().find(t => t.id === b.dataset.id); if (!cur) return;
+  $('e-name').textContent = cur.name; $('e-info').textContent = `${fmt(cur.amount)} ${cur.cur === 'SAR' ? 'ريال' : cur.cur}${cur.fees ? ` + رسوم ${fmt(cur.fees)}` : ''}${cur.foreign ? ` (${cur.foreign})` : ''}، ${longDay(cur.d)}${cur.manual ? '' : ' ' + cur.at.slice(11)}${cur.off ? (cur.credit ? '. من الفيزا، وينحسب سدادها بس.' : `. من حساب ${cfg.sub}، وتحويلك له محسوب من قبل.`) : ''}`;
   $('e-cat').value = cur.cat; $('e-all').checked = !cur.manual; $('e-all').parentNode.hidden = cur.manual || cur.kind === 'in'; $('e-alltxt').textContent = `طبّق التصنيف على كل عمليات ${cur.name}`;
-  $('e-trip').value = cur.edit.trip || ''; $('e-note').value = cur.note; $('e-hide').checked = cur.hide; $('e-del').hidden = cur.src !== 'own'; $('e-del').textContent = 'حذف'; $('dedit').showModal(); });
+  $('e-trip').value = cur.edit.trip || ''; $('e-note').value = cur.note; $('e-hide').checked = cur.hide; $('e-hide').parentNode.hidden = cur.off; $('e-del').hidden = cur.src !== 'own'; $('e-del').textContent = 'حذف'; $('dedit').showModal(); });
 $('fedit').onsubmit = async e => {
   e.preventDefault(); if (!db || !cur) return; const cat = $('e-cat').value, d = {}, every = $('e-all').checked && !$('e-all').parentNode.hidden;
   if (cat !== cur.cat ? !every : cur.edit.cat && !every) d.cat = cat;
