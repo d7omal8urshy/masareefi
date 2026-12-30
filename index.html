@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>مصاريفي</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="مصاريفي"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#f4f3f0" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#16181c" media="(prefers-color-scheme: dark)">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#16181c);--card:light-dark(#fff,#202329);--ink:light-dark(#26282c,#e9eaec);--soft:light-dark(#676a71,#a4a9b2);--plane:light-dark(#ebe9e4,#2c3038);--line:light-dark(#e6e4de,#30343c);--accent:light-dark(#3b6f8f,#86b6d1);--deep:light-dark(#28485c,#24404f);--bad:light-dark(#b0443a,#f0a093)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip;padding-bottom:110px}
+main,header{max-width:720px;margin:auto;padding-inline:max(16px,4vw)}
+h2{font-size:18px;line-height:1.3;margin:28px 4px 10px;font-weight:600}.card{display:flow-root;background:var(--card);border-radius:18px;padding:18px}p{margin:0 0 10px}small,.soft{color:var(--soft);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+input,select,textarea{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+label{display:block;margin-top:14px;font-size:14px;color:var(--soft)}label>input,label>select,label>textarea{margin-top:4px;font-size:16px;color:var(--ink)}
+:focus-visible{outline:3px solid #2f6bff;outline-offset:2px}
+.main{background:var(--accent);color:light-dark(#fff,#10202a);border-radius:12px;padding:10px 20px;font-weight:600}.ghost{border:1px solid var(--line);border-radius:12px;padding:8px 16px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(110px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}</style></head><body>
+
+<style>
+header{display:flex;align-items:center;gap:4px;padding-top:14px}header h1{font-size:18px;font-weight:600;margin:0;flex:1;text-align:center}
+header button{width:44px;font-size:24px;line-height:1}
+#note{margin-top:10px;padding:10px 14px;background:var(--plane);border-radius:12px;font-size:14px}
+#hero{max-width:720px;margin:auto;padding:14px max(16px,4vw) 0}#hero button{display:block;width:100%;text-align:start;background:var(--deep);color:#f4f7f8;border-radius:22px;padding:22px 20px}
+#hero span,#hero small{display:block;color:#c9d6dd;font-size:15px}#hero small{font-size:13px}#hero b{display:block;font-size:clamp(38px,12vw,56px);line-height:1.2;font-weight:700}#pay{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;margin-top:16px;padding-top:14px;border-top:1px solid #ffffff2b}#pay em{display:block;font-style:normal;font-size:14px;color:#f4f7f8}#pay strong{font-size:24px;font-weight:700}#pay small{grid-column:1/-1;margin-top:6px;font-size:14px}#hero b i{font-style:normal;font-size:.4em;font-weight:500}
+</style>
+<div id="hero"><button id="bal"><span id="balname">رصيدك الآن</span><b class="num" id="balnum">0</b><small id="balsub"></small><div id="pay"><span>الراتب الجاي<em id="paywhen"></em></span><strong id="payleft" class="num"></strong><small id="payrate"></small></div></button></div>
+<header><button id="prev" aria-label="الشهر السابق">›</button><h1 id="title">مصاريفي</h1><button id="next" aria-label="الشهر التالي">‹</button></header>
+<main><div id="note" role="status">جاري تحميل عملياتك…</div>
+
+<style>
+#total{font-size:clamp(32px,10vw,46px);line-height:1.2;font-weight:700}#total span{font-size:.45em;font-weight:500}
+.slab{display:block;width:100%;text-align:start;margin-top:12px;padding:0}.slab strong{display:block;font-size:17px;font-weight:600}
+.slab .track{height:10px;background:var(--plane);border-radius:5px;margin:8px 0 6px;overflow:hidden}.slab .track i{display:block;height:100%;background:var(--accent);border-radius:5px}.slab .track.over i{background:var(--bad)}.slab{color:var(--soft);font-size:14px}.slab strong{color:var(--ink)}
+.bars button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;width:100%;text-align:start;padding:10px 0}
+.bars .t{grid-column:1/-1;height:8px;background:var(--plane);border-radius:4px;overflow:hidden}.bars .t i{display:block;height:100%;background:var(--accent);border-radius:4px}.bars .over .t i{background:var(--bad)}
+.bars b{font-weight:600}.bars em{font-style:normal;color:var(--soft);font-size:14px}.bars:empty{display:none}
+#days{display:flex;align-items:stretch;gap:2px;height:110px}#days i{flex:1;display:flex;align-items:flex-end;cursor:pointer}#days u{display:block;width:100%;background:var(--accent);border-radius:4px 4px 0 0;opacity:.75}#days i.on u{opacity:1}#days i:not(.on) u{opacity:.55}
+#axis{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:4px;margin-top:0}
+#dayline{font-size:15px;margin:0 0 10px}.more{color:var(--accent);font-weight:600;width:100%;margin-top:4px}
+.card details>summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}.card details>summary::after{content:'';width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px}.card details[open]>summary::after{transform:rotate(-135deg);margin-bottom:-4px}.card details[open]{padding-bottom:14px}.card details+details{border-top:1px solid var(--line)}
+</style>
+<section id="v-month">
+  <div class="card"><div class="soft" id="lead">صرفت هذا الشهر</div><div id="total" class="num">0 <span>ريال</span></div><button class="slab" id="slab"></button></div>
+  <h2>وين راحت فلوسك</h2><div class="card bars" id="cats" style="padding-block:8px"></div>
+  <h2>آخر العمليات</h2><div class="card" style="padding-block:6px"><div id="last"></div><button class="more" id="seeall">كل العمليات</button></div>
+  <h2>صرفك اليومي</h2><div class="card"><p id="dayline"></p><div id="days" role="img" aria-label="الصرف اليومي"></div><div id="axis"></div><p class="soft" id="sub" style="margin:10px 0 0"></p></div>
+  <h2>أكثر الأماكن</h2><div class="card bars" id="shops" style="padding-block:8px"></div>
+  <p class="soft" id="aside" style="margin:18px 4px 0"></p>
+</section>
+
+<style>
+#chips{display:flex;gap:8px;margin-top:10px}#list h3,#tlist h3{font-size:14px;font-weight:500;color:var(--soft);margin:18px 0 2px;display:flex;justify-content:space-between}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;text-align:start;padding:11px 0;border-bottom:1px solid var(--line)}
+.row b{font-weight:600;overflow-wrap:anywhere}.row small{grid-column:1/-1}.row:last-child{border-bottom:0}.row.out b,.row.out .num{color:var(--soft);font-weight:400}
+</style>
+<section id="v-list" hidden>
+  <input id="q" type="search" placeholder="ابحث باسم المتجر" aria-label="بحث" style="margin-top:14px">
+  <div id="chips"><select id="fcat" aria-label="التصنيف"></select><select id="fcard" aria-label="البطاقة"></select></div>
+  <p class="soft" id="lsum" style="margin:12px 0 0"></p><div class="card" id="list" style="margin-top:10px;padding-top:0"></div>
+</section>
+
+<section id="v-trip" hidden>
+  <div class="card"><div class="soft" id="tlead"></div><div id="ttotal" class="num" style="font-size:clamp(32px,10vw,46px);line-height:1.25;font-weight:700"></div><button class="slab" id="tslab"></button></div>
+  <p class="soft" id="tsub" style="margin:12px 4px 0"></p>
+  <h2>وين راحت</h2><div class="card bars" id="tcats"></div><h2>العمليات</h2><div class="card" id="tlist" style="padding-top:0"></div>
+</section>
+
+<style>#v-setup form{padding-bottom:6px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}#bad pre{white-space:pre-wrap;background:var(--plane);padding:10px;border-radius:8px;font:14px/1.5 inherit;margin:8px 0}</style>
+<section id="v-setup" hidden>
+  <form id="setup">
+    <div class="card"><label style="margin:0">رصيد حسابك الأساسي اليوم (ريال)<input id="s-bal" inputmode="decimal"></label><p class="soft" style="margin:8px 0 0">عدّله لو اختلف عن البنك، والتطبيق يكمل منه.</p></div>
+    <div class="card" style="margin-top:12px"><div class="two"><label style="margin:0">ميزانية الشهر (ريال)<input id="s-budget" inputmode="decimal"></label><label style="margin:0">يبدأ شهرك يوم<input id="s-start" inputmode="numeric" placeholder="1"></label></div><label>موعد الراتب الجاي (اتركه فاضي، إلا إذا أُعلن موعد مختلف)<input id="s-payday" type="date"></label></div>
+    <div class="card" style="margin-top:12px"><div class="two"><label style="margin:0">الرحلة<input id="s-tname"></label><label style="margin:0">ميزانيتها (ريال)<input id="s-tbudget" inputmode="decimal"></label><label>من<input id="s-tfrom" type="date"></label><label>إلى<input id="s-tto" type="date"></label></div></div>
+    <div class="card" style="margin-top:12px;padding-block:6px">
+      <details><summary>وش ينحسب من المصاريف</summary><select id="s-scope" aria-label="وش ينحسب"><option value="main">الحساب الأساسي فقط</option><option value="all">كل حسابات وبطاقات الأهلي</option></select></details>
+      <details><summary>حد لكل تصنيف</summary><div class="two" id="s-cats"></div></details>
+      <details><summary>أسعار الصرف</summary><p class="soft">تُستخدم إذا الرسالة ما فيها المبلغ بالريال. كم ريال تساوي الوحدة؟</p><div class="two"><label>ليرة تركية<input id="s-TRY" inputmode="decimal"></label><label>دولار<input id="s-USD" inputmode="decimal"></label><label>يورو<input id="s-EUR" inputmode="decimal"></label><label>باوند<input id="s-GBP" inputmode="decimal"></label></div></details>
+      <details><summary>أسماء بطاقاتك</summary><div class="two" id="s-cards"></div></details>
+    </div>
+    <p style="margin-top:16px"><button class="main" id="s-save" style="width:100%">حفظ</button></p>
+  </form>
+  <h2>رسائل البنك</h2><div class="card"><p id="link" style="margin:0"></p><div id="bad"></div></div>
+  <p style="margin-top:14px"><button type="button" class="ghost" id="csv">نسخ كل العمليات CSV</button></p>
+</section></main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:720px;margin:auto;padding-bottom:env(safe-area-inset-bottom,0)}
+nav svg{display:block;width:24px;height:24px;margin:0 auto 2px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}nav button{min-height:62px;font-size:13px;color:var(--soft);padding:0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav button[aria-current]{color:var(--accent);font-weight:600}
+nav #add{background:var(--accent);color:light-dark(#fff,#10202a);font-size:30px;line-height:1;margin:5px auto;width:52px;min-height:52px;border-radius:26px;padding:0}.pick{display:block;width:100%;text-align:start;padding:14px 16px;margin-top:10px;background:var(--plane);border-radius:14px;font-weight:600}.pick small{display:block;font-weight:400}
+dialog{border:0;border-radius:22px;padding:22px 20px;width:min(480px,calc(100vw - 24px));max-height:88vh;overflow:auto;background:var(--card);color:var(--ink)}dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 4px}dialog .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.tick{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:16px;min-height:44px}.tick input{width:22px;min-height:22px;margin:0;flex:none}
+</style>
+<nav><button data-v="month"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>الرئيسية</button><button data-v="list"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>العمليات</button><button id="add" aria-label="إضافة">+</button><button data-v="trip"><svg viewBox="0 0 24 24"><path d="M4 9h16v10H4zM9 9V5h6v4M9 9v10M15 9v10"/></svg><span id="tnav">الرحلة</span></button><button data-v="setup"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>الإعداد</button></nav>
+
+<dialog id="dmenu"><h2>إضافة</h2>
+  <button class="pick" id="m-sms">لصق رسائل البنك<small>رسالة وحدة أو أكثر</small></button>
+  <button class="pick" id="m-cash">مصروف كاش<small>أي شي ما له رسالة</small></button>
+  <button class="pick" id="house" hidden>تحويل لحساب البيت<small>إذا ما وصلتك رسالته</small></button>
+  <div class="act"><button type="button" class="ghost" data-x>إغلاق</button></div></dialog>
+
+<dialog id="dadd"><form id="fadd"><h2 id="a-title"></h2>
+  <div id="a-paste"><label>الصق الرسائل هنا<textarea id="a-sms" rows="6"></textarea></label><p class="soft" id="a-see" style="margin-top:6px"></p></div>
+  <div id="a-man"><div class="two"><label>المبلغ بالريال<input id="a-amt" inputmode="decimal"></label><label>التاريخ<input id="a-day" type="date"></label></div><label>وين؟<input id="a-name"></label><label>التصنيف<select id="a-cat"></select></label></div>
+  <p id="a-err" role="alert" style="color:var(--bad);margin-top:10px"></p>
+  <div class="act"><button class="main">إضافة</button><button type="button" class="ghost" data-x>إلغاء</button></div></form></dialog>
+
+<dialog id="dhouse"><form id="fhouse"><h2>تحويل لحساب البيت</h2><p class="soft" id="h-sub"></p>
+  <label>المبلغ (ريال)<input id="h-amt" inputmode="decimal" autocomplete="off"></label>
+  <label>اليوم (اتركه فاضي لو كان الحين)<input id="h-day" type="date"></label>
+  <p id="h-err" role="alert" style="color:var(--bad);margin-top:10px"></p>
+  <div class="act"><button class="main">سجّل</button><button type="button" class="ghost" data-x>إلغاء</button></div></form></dialog>
+
+<dialog id="dedit"><form id="fedit"><h2 id="e-name"></h2><p class="num" id="e-info"></p>
+  <label>التصنيف<select id="e-cat"></select></label>
+  <label class="tick"><input type="checkbox" id="e-all"><span id="e-alltxt"></span></label>
+  <label>تابعة للرحلة؟<select id="e-trip"><option value="">تلقائي حسب التاريخ</option><option value="yes">نعم (مثل حجز الطيران والفندق)</option><option value="no">لا</option></select></label>
+  <label>ملاحظة<input id="e-note"></label>
+  <label class="tick"><input type="checkbox" id="e-hide"><span>لا تحسبها من المصاريف</span></label>
+  <div class="act"><button class="main">حفظ</button><button type="button" class="ghost" data-x>إلغاء</button><button type="button" class="ghost" id="e-del" style="color:var(--bad)">حذف</button></div></form></dialog>
+
+<dialog id="dpair"><form id="fpair"><h2>ربط الجوال</h2><p class="soft">الصق رمز الربط مرة وحدة، وما تحتاجه بعدها.</p><label>رمز الربط<textarea id="p-code" rows="4" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea></label><p id="p-err" role="alert" style="margin-top:10px"></p><div class="act"><button class="main">ربط</button></div></form></dialog>
+<script src="solo.js"></script><script src="parser.js"></script>
+<script>{
+const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const NAME = Object.fromEntries(CATS), P = n => String(n).padStart(2, '0');
+const day = d => `${d.getFullYear()}-${P(d.getMonth() + 1)}-${P(d.getDate())}`, today = () => day(new Date());
+const fmt = n => (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: Math.abs(n) >= 1000 ? 0 : 2 });
+const num = v => { const n = parseFloat(clean(v).replace(/,/g, '')); return n > 0 ? n : null; };
+const MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'], DAY = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+const longDay = s => { const [y, m, d] = s.split('-').map(Number); return `${DAY[new Date(y, m - 1, d).getDay()]} ${d} ${MON[m - 1]}`; };
+let db = null, mcp = null, own = [], edits = {}, shops = {}, cfg = {}, cfgOk = false, cfgHas = false, rows = [], sheet = 'wait', stop = null, watching = '';
+let all = [], bad = [], view = 'month', month = null, picked = null, cur = null, ready = false;
+
+// ---- data
+const start = () => Math.min(28, Math.max(1, +cfg.start || 1));
+// Government salaries: the 27th; a Friday moves to Thursday the 26th, a Saturday to Sunday the 28th. An announced date overrides its month.
+const payday = (y, m) => { const d = new Date(y, m - 1, 27), k = `${d.getFullYear()}-${P(d.getMonth() + 1)}`, w = d.getDay(); return (cfg.payday || '').startsWith(k) ? cfg.payday : `${k}-${w === 5 ? 26 : w === 6 ? 28 : 27}`; };
+// With the month set to start on the 27th, it starts on the real payday, so a salary paid early or late stays with its own month
+const opens = (y, m) => start() === 27 ? payday(y, m) : day(new Date(y, m - 1, start()));
+const monthOf = s => { let [y, m] = s.slice(0, 10).split('-').map(Number); if (s.slice(0, 10) < opens(y, m)) m--; if (!m) { m = 12; y--; } return `${y}-${P(m)}`; };
+const shift = (k, n) => { const [y, m] = k.split('-').map(Number), d = new Date(y, m - 1 + n, 1); return `${d.getFullYear()}-${P(d.getMonth() + 1)}`; };
+const daysOf = k => { const [y, m] = k.split('-').map(Number), out = [], end = opens(y, m + 1), [a, b, c] = opens(y, m).split('-').map(Number); for (let d = new Date(a, b - 1, c); day(d) < end; d.setDate(d.getDate() + 1)) out.push(day(d)); return out; };
+function stamp(v) { // the form's own time stamp, only for a message with no date in it
+  const m = clean(v).match(/(\d{1,4})[/-](\d{1,2})[/-](\d{1,4})/); if (!m) return null;
+  let [a, b, c] = [+m[1], +m[2], +m[3]]; if (a > 31) return `${a}-${P(b)}-${P(c)}T00:00`; if (a > 12) [a, b] = [b, a]; return `${c}-${P(a)}-${P(b)}T00:00`;
+}
+// His main account carries the balance; the second one is topped up from it, so its purchases were already paid for by the transfer.
+const has = (v, n) => !!n && String(v || '').includes(n);
+function kindOf(t) { // 'out' main to second, 'back' second to main, 'sub' anything else on the second account
+  const M = cfg.main, S = cfg.sub; if (!S) return '';
+  if (has(t.to, S) && (t.kind === 'move' || (t.kind === 'in' && has(t.from, M)))) return 'out';
+  if (has(t.from, S) && has(t.to, M) && (t.kind === 'move' || t.kind === 'in')) return 'back';
+  return has(t.from, S) || has(t.to, S) ? 'sub' : '';
+}
+function build() {
+  const seen = new Map(); bad = [];
+  const put = (raw, at, src) => { const t = parseSMS(raw, at); if (seen.has(t.id)) return; if (t.skip) { seen.set(t.id, null); if (!/رمز|مرفوض/.test(t.skip)) bad.push({ raw: noBalance(raw), why: t.skip }); return; } seen.set(t.id, { ...t, src, raw: noBalance(raw), head: /^حوالة صادرة داخلية[^\n]*\n\s*من/.test(clean(raw)) ? 'typed' : '' }); };
+  for (const r of rows) { const c = (r || []).slice(1).find(x => x); if (c) put(c, stamp(r[0]), 'sheet'); }
+  for (const d of own) d.raw ? put(d.raw, d.at, 'own') : seen.set(d.id, { id: d.id, kind: 'buy', amount: d.amount, cur: 'SAR', fees: 0, name: d.name, card: '', at: d.when + 'T12:00', cat: d.cat, src: 'own', manual: true });
+  const acctOf = {}; for (const t of seen.values()) if (t && t.card && t.from && t.kind !== 'cardpay') acctOf[t.card] = t.from; // some messages name only the card
+  for (const t of seen.values()) if (t && t.card && !t.from && !t.to && acctOf[t.card]) t.from = acctOf[t.card];
+  const trip = cfg.trip || {}, only = cfg.scope === 'main' && !!cfg.main; // only: spending is whatever leaves the main account
+  // The iPhone forwards every message with an amount in it, other banks' too: count one only if it names the main account
+  if (only) for (const [id, t] of seen) if (t && !t.manual && !t.credit && !kindOf(t) && ['buy', 'refund', 'cash', 'bill', 'in'].includes(t.kind) && !has(t.from, cfg.main) && !has(t.to, cfg.main)) { seen.set(id, null); bad.push({ raw: t.raw, why: 'ما فيها رقم حسابك الأساسي' }); }
+  all = [...seen.values()].filter(t => t && !(only && (t.credit || kindOf(t) === 'sub'))).map(t => {
+    const e = edits[t.id] || {}, key = keyOf(t.name), rate = t.cur === 'SAR' ? 1 : +(cfg.rates || {})[t.cur] || 0;
+    const dir = kindOf(t), inner = dir === 'out' || dir === 'back';
+    const cat = e.cat || (inner && (only ? 'house' : 'move')) || (t.kind === 'cardpay' && (only ? 'card' : 'move')) || (t.kind !== 'in' && !t.manual && shops[key]) || t.cat, at = t.at || today() + 'T00:00', d = at.slice(0, 10);
+    const inTrip = e.trip === 'yes' || (e.trip !== 'no' && trip.from && d >= trip.from && d <= (trip.to || trip.from));
+    const sar = (t.amount * rate + (t.fees || 0)) * (t.kind === 'refund' || (only && dir === 'back') ? -1 : 1);
+    return { ...t, name: inner ? (dir === 'back' ? 'رجوع من حساب ' : 'تحويل لحساب ') + cfg.sub : t.name, key, cat, at, d, inTrip: !!inTrip, note: e.note || '', hide: !!e.hide, edit: e, sar, noRate: !rate, counts: !e.hide && !!rate && cat !== 'move' && cat !== 'income' };
+  }).sort((a, b) => a.at < b.at ? 1 : a.at > b.at ? -1 : 0);
+  // The bank may report both ends of one internal transfer: keep one
+  // A transfer typed with the button gives way to the bank's own message for it (same amount, a day apart at most)
+  const typed = t => t.src === 'own' && t.kind === 'move' && t.from && kindOf(t) === 'out' && t.head === 'typed';
+  all = all.filter(t => !(typed(t) && all.some(x => x !== t && !typed(x) && kindOf(x) === 'out' && x.amount === t.amount && Math.abs(new Date(x.d) - new Date(t.d)) <= 864e5)));
+  all = all.filter(t => !(t.kind === 'in' && ['out', 'back'].includes(kindOf(t)) && all.some(x => x.kind === 'move' && kindOf(x) === kindOf(t) && x.d === t.d && x.amount === t.amount)));
+}
+const sum = a => a.reduce((s, t) => s + t.sar, 0);
+function group(a, f) { const m = new Map(); for (const t of a) { const k = f(t), g = m.get(k) || { k, n: 0, sum: 0, name: t.name }; g.n++; g.sum += t.sar; m.set(k, g); } return [...m.values()].sort((x, y) => y.sum - x.sum); }
+
+// ---- drawing
+const bar = (label, g, top, limit, attr, whole) => `<button ${attr} class="${limit && g.sum > limit ? 'over' : ''}"><span><bdi><b>${esc(label)}</b></bdi> <em>${whole > 0 ? (g.sum > 0 && g.sum / whole < .01 ? 'أقل من 1' : Math.round(g.sum / whole * 100)) + '%' : g.n === 1 ? 'عملية' : g.n === 2 ? 'عمليتين' : g.n < 11 ? g.n + ' عمليات' : g.n + ' عملية'}</em></span><span class="num">${fmt(g.sum)}${limit ? ` <em>من ${fmt(limit)}</em>` : ''}</span><span class="t"><i style="width:${Math.max(0, Math.min(100, g.sum / (limit || top) * 100))}%"></i></span></button>`;
+const row = t => `<button class="row ${t.counts ? '' : 'out'}" data-id="${esc(t.id)}"><b><bdi>${esc(t.name)}</bdi></b><span class="num">${t.sar < 0 || t.cat === 'income' ? '+' : ''}${t.noRate ? fmt(t.amount) + ' ' + esc(t.cur) : fmt(Math.abs(t.sar))}</span><small>${esc(NAME[t.cat] || t.cat)}${t.card ? ' · ' + esc((cfg.cards || {})[t.card] || '*' + t.card) : ''}${t.inTrip ? ' · ' + esc((cfg.trip || {}).name || 'رحلة') : ''}${t.noRate ? ' · يحتاج سعر صرف' : ''}${t.hide ? ' · غير محسوبة' : ''}${t.fees ? ' · منها رسوم ' + fmt(t.fees) : ''}${t.note ? ' · ' + esc(t.note) : ''}</small></button>`;
+function slab(el, spent, budget, left, none) {
+  if (!budget) { el.innerHTML = `<strong>${none}</strong>عشان تعرف كم تقدر تصرف باليوم`; return; }
+  const rest = budget - spent;
+  el.innerHTML = `<strong class="num">${rest >= 0 ? 'باقي لك ' + fmt(rest) + ' ريال' : 'تجاوزت بـ ' + fmt(-rest) + ' ريال'}</strong><div class="track ${rest < 0 ? 'over' : ''}"><i style="width:${Math.min(100, Math.max(0, spent / budget * 100))}%"></i></div>من ميزانية ${fmt(budget)}${rest > 0 && left > 0 ? `، يعني ${fmt(Math.floor(rest / left))} باليوم` : ''}`;
+}
+const FIXED = ['loan', 'family', 'house', 'card'];
+function drawMonth() {
+  const inM = all.filter(t => monthOf(t.d) === month), sp = inM.filter(t => t.counts && !t.inTrip), tot = sum(sp), ds = daysOf(month), now = today();
+  const isNow = monthOf(now) === month, gone = isNow ? ds.filter(d => d <= now).length : ds.length, by = {};
+  const daily = sp.filter(t => !FIXED.includes(t.cat)), dtot = sum(daily), loan = tot - dtot; // instalments and transfers would flatten every other day
+  for (const t of daily) by[t.d] = (by[t.d] || 0) + t.sar;
+  $('lead').textContent = isNow ? 'صرفت هذا الشهر' : 'صرفت في هذا الشهر';
+  $('total').innerHTML = `${fmt(tot)} <span>ريال</span>`;
+  const before = all.filter(t => !FIXED.includes(t.cat) && t.counts && !t.inTrip && monthOf(t.d) === shift(month, -1)), idx = daysOf(shift(month, -1)).slice(0, gone), was = sum(before.filter(t => idx.includes(t.d)));
+  $('sub').textContent = sp.length ? (loan > 0 ? `منها ${fmt(loan)} أقساط وتحويلات. الباقي ` : '') + `معدله ${fmt(Math.round(dtot / gone))} ريال باليوم` + (was > 0 ? `، ${dtot >= was ? 'أكثر' : 'أقل'} بـ ${fmt(Math.abs(Math.round(dtot - was)))} من نفس الفترة الشهر اللي قبله` : '') : 'ما فيه عمليات مسجلة في هذا الشهر';
+  const top = Math.max(1, ...ds.map(d => by[d] || 0)), peak = ds.find(d => by[d] === top);
+  const pickDay = d => { $('dayline').innerHTML = d ? `${longDay(d)}: <b class="num">${fmt(by[d] || 0)} ريال</b>` : 'ما فيه مشتريات'; document.querySelectorAll('#days i').forEach(e => e.classList.toggle('on', e.dataset.d === d)); };
+  $('days').innerHTML = ds.map(d => `<i data-d="${d}"><u style="height:${by[d] > 0 ? Math.max(4, by[d] / top * 100) : 0}%"></u></i>`).join('');
+  $('days').onclick = e => { const b = e.target.closest('[data-d]'); if (b) pickDay(b.dataset.d); }; pickDay(peak);
+  $('days').setAttribute('aria-label', 'الصرف اليومي بدون الأقساط والتحويلات' + (peak ? `، أعلى يوم ${longDay(peak)} بمبلغ ${fmt(top)} ريال` : ''));
+  $('axis').innerHTML = [0, Math.floor(ds.length / 2), ds.length - 1].map(i => `<span>${+ds[i].slice(8)} ${MON[+ds[i].slice(5, 7) - 1]}</span>`).join('');
+  const earned = sum(inM.filter(t => t.cat === 'income' && !t.hide));
+  if (!+cfg.budget && earned > 0 && tot > 0) { const p = Math.round(tot / earned * 100); $('slab').innerHTML = `<strong class="num">${p}% من دخلك</strong><div class="track ${p > 100 ? 'over' : ''}"><i style="width:${Math.min(100, p)}%"></i></div>دخل الشهر ${fmt(earned)} ريال. اضغط تحدد ميزانية.`; }
+  else slab($('slab'), tot, +cfg.budget, isNow ? ds.length - gone + 1 : 0, 'حدد ميزانية الشهر');
+  $('last').innerHTML = inM.slice(0, 4).map(row).join('') || '<p class="soft" style="margin:10px 0">ما فيه عمليات في هذا الشهر.</p>';
+  const c = group(sp, t => t.cat), s = group(daily, t => t.key || t.name).slice(0, 5), lim = cfg.limits || {};
+  $('cats').innerHTML = c.map(g => bar(NAME[g.k] || g.k, g, c[0].sum, +lim[g.k], `data-cat="${esc(g.k)}"`, tot)).join('') || '<p class="soft">أول ما توصل عملية بتظهر هنا.</p>';
+  $('shops').innerHTML = s.map(g => bar(g.name, g, s[0].sum, 0, `data-shop="${esc(g.name)}"`)).join('') || '<p class="soft" style="margin:10px 0">ما فيه مشتريات إلى الآن.</p>';
+  const mv = inM.filter(t => t.cat === 'move' && !t.hide && !['out', 'back'].includes(kindOf(t))), inc = inM.filter(t => t.cat === 'income' && !t.hide), tr = inM.filter(t => t.counts && t.inTrip), nr = inM.filter(t => t.noRate && !t.hide);
+  const topped = sum(inM.filter(t => kindOf(t) === 'out')) - sum(inM.filter(t => kindOf(t) === 'back')), subSp = sum(inM.filter(t => t.counts && kindOf(t) === 'sub'));
+  $('aside').textContent = [cfg.scope !== 'main' && (topped || subSp) && `حساب ${cfg.sub}: حوّلت له ${fmt(topped)} وصرفت منه ${fmt(subSp)} ريال هذا الشهر.`,tr.length && `${(cfg.trip || {}).name || 'الرحلة'}: ${fmt(sum(tr))} ريال، محسوبة في ميزانيتها لحالها.`, mv.length && `تحويلات ثانية: ${fmt(sum(mv))} ريال، مو محسوبة من المصاريف.`, inc.length && `دخل: ${fmt(sum(inc))} ريال.`, nr.length && `${nr.length} عملية بعملة أجنبية تنتظر سعر الصرف في الإعداد.`].filter(Boolean).join(' ');
+}
+function grouped(a) { let h = '', last = ''; for (const t of a) { if (t.d !== last) { last = t.d; h += `<h3><span>${longDay(t.d)}</span><span class="num">${fmt(sum(a.filter(x => x.d === last && x.counts)))}</span></h3>`; } h += row(t); } return h; }
+function drawList() {
+  const cards = [...new Set(all.map(t => t.card).filter(Boolean))], kc = $('fcat').value, kd = $('fcard').value, q = keyOf($('q').value);
+  $('fcat').innerHTML = '<option value="">كل التصنيفات</option>' + CATS.map(([k, n]) => `<option value="${k}">${n}</option>`).join(''); $('fcat').value = kc;
+  $('fcard').innerHTML = '<option value="">كل البطاقات</option>' + cards.map(c => `<option value="${esc(c)}">${esc((cfg.cards || {})[c] || '*' + c)}</option>`).join(''); $('fcard').value = cards.includes(kd) ? kd : '';
+  const a = all.filter(t => (q ? t.key.includes(q) || keyOf(t.note).includes(q) : monthOf(t.d) === month) && (!kc || t.cat === kc) && (!$('fcard').value || t.card === kd));
+  $('lsum').textContent = a.length ? `${a.length} عملية، مجموعها ${fmt(sum(a.filter(t => t.counts)))} ريال${q ? ' (كل الأشهر)' : ''}` : 'ما فيه عمليات بهذا الاختيار';
+  $('list').innerHTML = grouped(a.slice(0, 300));
+}
+function drawTrip() {
+  const tr = cfg.trip || {}, a = all.filter(t => t.inTrip), sp = a.filter(t => t.counts), now = today();
+  $('tnav').textContent = tr.name || 'الرحلة';
+  $('tlead').textContent = tr.from ? `${tr.name || 'الرحلة'}، من ${longDay(tr.from)} إلى ${longDay(tr.to || tr.from)}` : 'حدد تواريخ الرحلة من الإعداد';
+  $('ttotal').textContent = fmt(sum(sp)) + ' ريال';
+  $('tsub').textContent = tr.from && now < tr.from ? `باقي ${Math.round((new Date(tr.from) - new Date(now)) / 864e5)} يوم. الحجوزات اللي قبل السفر: افتح العملية واختر «تابعة للرحلة: نعم».` : '';
+  const left = tr.from ? Math.round((new Date(tr.to || tr.from) - new Date(now > tr.from ? now : tr.from)) / 864e5) + 1 : 0;
+  slab($('tslab'), sum(sp), +tr.budget, left, 'حدد ميزانية الرحلة');
+  const c = group(sp, t => t.cat); $('tcats').innerHTML = c.map(g => bar(NAME[g.k], g, c[0].sum, 0, 'disabled')).join('') || '<p class="soft">ما فيه مصاريف للرحلة إلى الآن.</p>';
+  $('tlist').innerHTML = grouped(a) || '<p class="soft" style="margin-top:18px">بتظهر هنا عمليات الرحلة.</p>';
+}
+const cents = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Balance he typed, moved by every bank message after it. Credit card purchases, the second account's purchases and hand-typed cash don't touch the account.
+function balance() {
+  const b = cfg.bal; if (!b || b.amount == null) return null;
+  const later = all.filter(t => t.at > b.at && !t.credit && !t.manual && kindOf(t) !== 'sub'), known = later.filter(t => !t.noRate);
+  return { now: b.amount + known.reduce((s, t) => s + (kindOf(t) === 'back' || (t.kind === 'in' && kindOf(t) !== 'out') ? Math.abs(t.sar) : -t.sar), 0), n: later.length, missing: later.length - known.length };
+}
+const daysWord = n => n === 1 ? 'يوم واحد' : n === 2 ? 'يومين' : n < 11 ? n + ' أيام' : n + ' يوم';
+function drawPay() {
+  const n = today(), [y, m] = n.split('-').map(Number), here = payday(y, m), paid = all.some(t => t.kind === 'in' && t.name === 'الراتب' && t.d >= shift(n.slice(0, 7), 0) + '-20' && t.d <= n);
+  const next = n < here && !paid || (n === here && !paid) ? here : payday(y, m + 1), left = Math.round((new Date(next) - new Date(n)) / 864e5), b = balance();
+  $('payleft').textContent = left ? 'باقي ' + daysWord(left) : 'اليوم'; $('paywhen').textContent = longDay(next);
+  $('payrate').textContent = b && b.now > 0 && left ? `تقدر تصرف ${fmt(Math.floor(b.now / left))} ريال باليوم إلى الراتب` : ''; $('payrate').hidden = !$('payrate').textContent;
+}
+function drawBalance() {
+  drawPay();
+  $('house').hidden = !(cfg.main && cfg.sub);
+  const b = balance(); $('hero').hidden = view !== 'month'; if (!b) { $('balnum').textContent = 'اكتب رصيدك'; $('balsub').textContent = 'اضغط هنا'; return; }
+  $('balnum').innerHTML = `${cents(b.now)} <i>ريال</i>`; const [d, h] = cfg.bal.at.split('T');
+  $('balsub').textContent = `${cfg.main ? `حساب ${cfg.main}، ` : ''}${b.n ? `محدّث بعد ${b.n} من العمليات` : `حسب رصيدك ${longDay(d)} ${h}`}${b.missing ? '، ناقصه عمليات بلا سعر صرف' : ''}`;
+}
+const FIELDS = { payday: c => c.payday, scope: c => c.scope || 'all', bal: c => (c.bal || {}).amount, budget: c => c.budget, start: c => c.start, tname: c => (c.trip || {}).name, tbudget: c => (c.trip || {}).budget, tfrom: c => (c.trip || {}).from, tto: c => (c.trip || {}).to, TRY: c => (c.rates || {}).TRY, USD: c => (c.rates || {}).USD, EUR: c => (c.rates || {}).EUR, GBP: c => (c.rates || {}).GBP };
+let dirty = false;
+function drawSetup() {
+  $('link').textContent = sheet === 'ok' ? `مربوط تلقائياً. وصلت ${rows.length} رسالة.` : sheet === 'wait' ? 'جاري قراءة الرسائل…' : sheet;
+  $('bad').innerHTML = bad.length ? `<details><summary>${bad.length} رسالة ما انقرت كعملية</summary>${bad.slice(0, 30).map(b => `<pre>${esc(b.raw)}\n(${esc(b.why)})</pre>`).join('')}</details>` : '';
+  if (dirty) return; // never redraw over what is being typed
+  const cards = [...new Set([...all.map(t => t.card), ...Object.keys(cfg.cards || {})].filter(Boolean))];
+  $('s-cats').innerHTML = CATS.filter(([k]) => k !== 'move' && k !== 'income').map(([k, n]) => `<label>${n}<input id="s-c-${k}" inputmode="decimal"></label>`).join('');
+  $('s-cards').innerHTML = cards.map(c => `<label>*${esc(c)}<input id="s-k-${esc(c)}" placeholder="مثلاً: مدى الراتب"></label>`).join('') || '<p class="soft">بتظهر هنا أول ما توصل عمليات.</p>';
+  for (const k in FIELDS) $('s-' + k).value = FIELDS[k](cfg) ?? '';
+  for (const [k] of CATS) if ($('s-c-' + k)) $('s-c-' + k).value = (cfg.limits || {})[k] ?? '';
+  for (const c of cards) $('s-k-' + c).value = (cfg.cards || {})[c] ?? '';
+}
+function draw() {
+  build(); month = picked || monthOf(today()); // recomputed each time: the settings that define a month arrive after the first draw
+  const [y, m] = month.split('-').map(Number), nav = view === 'month' || view === 'list';
+  const span = daysOf(month), dm = d => `${+d.slice(8)} ${MON[+d.slice(5, 7) - 1]}`; $('title').textContent = nav ? start() > 1 ? `${dm(span[0])} إلى ${dm(span[span.length - 1])}` : `${MON[m - 1]} ${y}` : view === 'trip' ? 'الرحلة' : 'الإعداد';
+  $('prev').style.visibility = $('next').style.visibility = nav ? '' : 'hidden'; $('next').disabled = month >= monthOf(today()); $('next').style.opacity = $('next').disabled ? .25 : 1;
+  for (const v of ['month', 'list', 'trip', 'setup']) $('v-' + v).hidden = v !== view;
+  document.querySelectorAll('nav [data-v]').forEach(b => b.dataset.v === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  drawTrip(); drawBalance(); ({ month: drawMonth, list: drawList, trip: () => 0, setup: drawSetup })[view]();
+}
+const say = t => { $('note').textContent = t || ''; $('note').hidden = !t; };
+function go(v) { view = v; dirty = false; draw(); scrollTo(0, 0); }
+
+// ---- actions
+document.querySelectorAll('nav [data-v]').forEach(b => b.onclick = () => { if (b.dataset.v === 'list') $('fcat').value = $('q').value = ''; go(b.dataset.v); });
+$('prev').onclick = () => { picked = shift(month, -1); draw(); }; $('next').onclick = () => { picked = shift(month, 1); if (picked >= monthOf(today())) picked = null; draw(); };
+$('bal').onclick = $('slab').onclick = $('tslab').onclick = () => go('setup');
+$('cats').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { $('q').value = ''; go('list'); $('fcat').value = b.dataset.cat; draw(); } };
+$('shops').onclick = e => { const b = e.target.closest('[data-shop]'); if (b) { $('fcat').value = ''; $('q').value = b.dataset.shop; go('list'); } };
+$('q').oninput = $('fcat').onchange = $('fcard').onchange = () => drawList();
+document.querySelectorAll('[data-x]').forEach(b => b.onclick = () => b.closest('dialog').close());
+const fail = e => e && e.code === 'quota_exceeded' ? 'المساحة امتلت، احذف عمليات قديمة.' : 'ما انحفظت، جرّب مرة ثانية.';
+const options = CATS.map(([k, n]) => `<option value="${k}">${n}</option>`).join(''); $('a-cat').innerHTML = $('e-cat').innerHTML = options;
+
+$('add').onclick = () => $('dmenu').showModal();
+const openAdd = cash => { $('dmenu').close(); $('a-title').textContent = cash ? 'مصروف كاش' : 'رسائل البنك'; $('a-paste').hidden = cash; $('a-man').hidden = !cash; $('fadd').reset(); $('a-see').textContent = $('a-err').textContent = ''; $('a-cat').value = 'food'; $('dadd').showModal(); };
+$('m-sms').onclick = () => openAdd(false); $('m-cash').onclick = () => openAdd(true); $('seeall').onclick = () => { $('fcat').value = $('q').value = ''; go('list'); };
+$('a-sms').oninput = () => { const p = splitSMS($('a-sms').value).map(s => parseSMS(s)); $('a-see').textContent = p.map(t => t.skip ? `تُتجاهل: ${t.skip}` : `${t.name}: ${fmt(t.amount)} ${t.cur === 'SAR' ? 'ريال' : t.cur}، ${NAME[t.cat]}`).join(' | '); };
+// For a move between his own accounts that no bank message reported
+$('house').onclick = () => { $('dmenu').close(); $('fhouse').reset(); $('h-err').textContent = ''; $('h-sub').textContent = `من ${cfg.main} إلى ${cfg.sub}. ينقص من رصيدك وينحسب في مصاريف الشهر.`; $('dhouse').showModal(); $('h-amt').focus(); };
+$('fhouse').onsubmit = async e => {
+  e.preventDefault(); const a = num($('h-amt').value); if (!a) { $('h-err').textContent = 'اكتب المبلغ.'; return; } if (!db) { $('h-err').textContent = 'الحفظ غير متاح الآن، انتظر لحظة وجرّب.'; return; }
+  const n = new Date(), pick = $('h-day').value, d = pick || day(n), [y, m, dd] = d.split('-'), hm = pick && pick !== day(n) ? '12:00' : `${P(n.getHours())}:${P(n.getMinutes())}`;
+  const raw = `حوالة صادرة داخلية ب${a} SAR\nمن${cfg.main}*\nل${cfg.sub}*\n${dd}/${m}/${y.slice(2)} ${hm}`, id = idOf(raw);
+  if (all.some(t => t.id === id)) { $('h-err').textContent = 'هذا التحويل مسجل من قبل.'; return; }
+  try { await db.doc('tx/' + id).set({ raw, at: `${d}T${hm}` }); $('dhouse').close(); } catch (x) { $('h-err').textContent = fail(x); }
+};
+$('fadd').onsubmit = async e => {
+  e.preventDefault(); if (!db) { $('a-err').textContent = 'الحفظ غير متاح الآن، انتظر لحظة وجرّب.'; return; }
+  const jobs = [], text = $('a-sms').value.trim();
+  if (text) for (const s of splitSMS(text)) { const t = parseSMS(s); if (!t.skip && !all.some(x => x.id === t.id)) jobs.push([t.id, { raw: noBalance(s), at: t.at || today() + 'T12:00' }]); }
+  else { const a = num($('a-amt').value); if (!a) { $('a-err').textContent = 'اكتب المبلغ أو الصق رسالة.'; return; } jobs.push(['h' + Date.now().toString(36), { amount: a, name: $('a-name').value.trim() || NAME[$('a-cat').value], cat: $('a-cat').value, when: $('a-day').value || today() }]); }
+  if (!jobs.length) { $('a-err').textContent = 'هذي العمليات مسجلة من قبل، أو الرسالة مو عملية شراء.'; return; }
+  try { for (const [id, d] of jobs) await db.doc('tx/' + id).set(d); $('dadd').close(); } catch (x) { $('a-err').textContent = fail(x); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('.row'); if (!b) return; cur = all.find(t => t.id === b.dataset.id); if (!cur) return;
+  $('e-name').textContent = cur.name; $('e-info').textContent = `${fmt(cur.amount)} ${cur.cur === 'SAR' ? 'ريال' : cur.cur}${cur.fees ? ` + رسوم ${fmt(cur.fees)}` : ''}${cur.foreign ? ` (${cur.foreign})` : ''}، ${longDay(cur.d)}${cur.manual ? '' : ' ' + cur.at.slice(11)}`;
+  $('e-cat').value = cur.cat; $('e-all').checked = !cur.manual; $('e-all').parentNode.hidden = cur.manual || cur.kind === 'in'; $('e-alltxt').textContent = `طبّق التصنيف على كل عمليات ${cur.name}`;
+  $('e-trip').value = cur.edit.trip || ''; $('e-note').value = cur.note; $('e-hide').checked = cur.hide; $('e-del').hidden = cur.src !== 'own'; $('e-del').textContent = 'حذف'; $('dedit').showModal(); });
+$('fedit').onsubmit = async e => {
+  e.preventDefault(); if (!db || !cur) return; const cat = $('e-cat').value, d = {}, every = $('e-all').checked && !$('e-all').parentNode.hidden;
+  if (cat !== cur.cat ? !every : cur.edit.cat && !every) d.cat = cat;
+  if ($('e-trip').value) d.trip = $('e-trip').value; if ($('e-note').value.trim()) d.note = $('e-note').value.trim(); if ($('e-hide').checked) d.hide = true;
+  try {
+    if (every && cat !== cur.cat && cur.key) await db.doc('shops/' + idOf(cur.key)).set({ key: cur.key, cat });
+    if (Object.keys(d).length) await db.doc('edits/' + cur.id).set(d); else if (edits[cur.id]) await db.doc('edits/' + cur.id).delete();
+    $('dedit').close();
+  } catch (x) { $('e-info').textContent = fail(x); }
+};
+$('e-del').onclick = async () => { if ($('e-del').textContent === 'حذف') { $('e-del').textContent = 'متأكد؟ اضغط للحذف'; return; } try { await db.doc('tx/' + cur.id).delete(); $('dedit').close(); } catch (x) { $('e-info').textContent = fail(x); } };
+$('setup').oninput = () => { dirty = true; $('s-save').textContent = 'حفظ'; };
+$('setup').onsubmit = async e => {
+  e.preventDefault(); if (!db || !cfgOk) { say('الإعدادات ما وصلت بعد، انتظر لحظة وجرّب.'); return; }
+  const v = i => $('s-' + i).value.trim(), limits = {}, cards = {};
+  document.querySelectorAll('[id^=s-c-]').forEach(i => limits[i.id.slice(4)] = num(i.value)); document.querySelectorAll('[id^=s-k-]').forEach(i => cards[i.id.slice(4)] = i.value.trim());
+  const d = { budget: num(v('budget')), start: Math.min(28, Math.floor(num(v('start')) || 1)), limits, cards, trip: { name: v('tname'), budget: num(v('tbudget')), from: v('tfrom'), to: v('tto') }, rates: { TRY: num(v('TRY')), USD: num(v('USD')), EUR: num(v('EUR')), GBP: num(v('GBP')) } };
+  d.scope = v('scope'); d.payday = v('payday');
+  const nb = num(v('bal')), n = new Date(); if (nb !== ((cfg.bal || {}).amount ?? null)) d.bal = nb == null ? null : { amount: nb, at: `${day(n)}T${P(n.getHours())}:${P(n.getMinutes())}` };
+  try { cfgHas ? await db.doc('app/settings').update(d) : await db.doc('app/settings').set(d); dirty = false; picked = null; $('s-save').textContent = 'انحفظ'; draw(); } catch (x) { say(fail(x)); }
+};
+$('csv').onclick = async () => { const q = s => '"' + String(s ?? '').replace(/^[=+@-]/, "'$&").replace(/"/g, '""') + '"'; const text = '\ufeffالتاريخ,المكان,المبلغ بالريال,التصنيف,البطاقة,الرحلة,ملاحظة\n' + all.map(t => [q(t.at.replace('T', ' ')), q(t.name), t.noRate ? '' : t.sar.toFixed(2), q(NAME[t.cat]), q(t.card), t.inTrip ? 'نعم' : '', q(t.note)].join(',')).join('\n'); try { await navigator.clipboard.writeText(text); $('csv').textContent = 'انتسخت'; } catch { $('csv').textContent = 'ما انتسخت، جرّب مرة ثانية'; } };
+
+// ---- live data
+function watch() {
+  const id = 'phone', key = id + cfg.range; if (!mcp || !id || key === watching) return; watching = key; if (stop) stop();
+  stop = mcp.watchTool('Google Sheets', 'get_values', { spreadsheetId: id, range: cfg.range || 'A:B' }, ev => {
+    if (ev.type === 'data') { let p = ev.result.payload; if (typeof p === 'string') try { p = JSON.parse(p); } catch { p = null; } if (p && !p.error) { rows = (p.values || []).slice(1); sheet = 'ok'; } else sheet = 'رد غير مفهوم من Google Sheets'; }
+    else { const c = ev.error && ev.error.code; sheet = c || 'ما فيه اتصال'; }
+    draw();
+  }, { refetchInterval: 60000 });
+}
+(async () => {
+  draw(); const slow = setTimeout(() => say('البيانات متأخرة، تأكد من الإنترنت.'), 12000);
+  db = window.claude ? await claude.use('db') : null;
+  if (!db) { clearTimeout(slow); say('الحفظ غير متاح هنا. افتح التطبيق من حسابك في Claude.'); return; }
+  const got = {}, on = (n, fn) => [s => { fn(s); if (!s.metadata.fromCache) got[n] = 1; if (got.tx && got.cfg) { clearTimeout(slow); say(''); } draw(); }, () => { clearTimeout(slow); say('انقطع الاتصال بالبيانات. أغلق التطبيق وافتحه.'); }];
+  db.collection('tx').onSnapshot(...on('tx', s => own = s.docs.map(d => ({ id: d.id, ...d.data() }))));
+  db.collection('edits').onSnapshot(...on('ed', s => edits = Object.fromEntries(s.docs.map(d => [d.id, d.data()]))));
+  db.collection('shops').onSnapshot(...on('sh', s => shops = Object.fromEntries(s.docs.map(d => [d.data().key, d.data().cat]))));
+  db.doc('app/settings').onSnapshot(...on('cfg', s => { cfg = s.data() || {}; cfgHas = s.exists; if (!s.metadata.fromCache) cfgOk = true; watch(); }));
+  mcp = await claude.use('mcp'); if (mcp) watch(); else sheet = 'اتصال Google Sheets غير متاح هنا';
+})();
+}</script>
+</body></html>
