@@ -1,6 +1,6 @@
 // Turns one SNB AlAhli SMS into a transaction. Plain functions, shared by the page and the tests.
 const CATS = [
-  ['food', 'مطاعم وقهاوي'], ['grocery', 'بقالة وسوبرماركت'], ['car', 'سيارة وبنزين'], ['ride', 'مشاوير وتوصيل'],
+  ['food', 'مطاعم وقهاوي'], ['grocery', 'بقالة وسوبرماركت'], ['fuel', 'بنزين'], ['car', 'سيارة'], ['ride', 'مشاوير وتوصيل'],
   ['shop', 'تسوق'], ['gift', 'ورد وهدايا'], ['loan', 'أقساط وتمويل'], ['bills', 'فواتير واتصالات'], ['subs', 'اشتراكات'], ['home', 'بيت وعمالة'], ['health', 'صحة وصيدلية'],
   ['study', 'دراسة وعمل'], ['fun', 'ترفيه ورياضة'], ['travel', 'سفر'], ['gov', 'رسوم حكومية'], ['cash', 'سحب كاش'],
   ['other', 'غير مصنّف'], ['family', 'أهل'], ['house', 'تحويل لحساب البيت'], ['card', 'سداد الفيزا'], ['move', 'تحويلات'], ['income', 'دخل']
@@ -15,8 +15,9 @@ const GUESS = [
   ['ride', /uber(?! ?eats)|careem|bolt|كريم|jeeny|جيني|kaiian|taxi|saptco|haramain|istanbulkart|metro istanbul|bitaksi/i],
   ['gift', /floward|فلاورد|flower|florist|bouquet|بوكيه|زهور|(?:^|\s)(?:ال)?ورو?د(?:\s|$)|gift|هدايا/i],
   ['food', /hungerstation|هنقرستيشن|jahez|جاهز|mrsool|مرسول|toyou|keeta|ninja food|the ?chefz|uber ?eats|albaik|al baik|البيك|mcdonald|kfc|burger|pizza|shawarma|restaurant|resturant|مطعم|مطاعم|cafe|café|coffee|قهوة|كافيه|starbucks|barns|بارنز|dunkin|tim hortons|half million|bakery|مخبز|kudu|herfy|هرفي|كودو|maestro|subway|donut/i],
+  ['fuel', /aldrees|الدريس|(?:petromin|بترومين)(?! ?(?:express|اكسبرس|إكسبرس))|sasco|ساسكو|naft|نفط|petrol|fuel|gas station|gasoline|محطة|بنزين|وقود|aramco|adnoc|tas.?helat|تسهيلات|\bshell\b|total ?energies/i],
   ['grocery', /panda|بنده|بندة|othaim|عثيم|tamimi|تميمي|danube|الدانوب|carrefour|كارفور|lulu|farm superstores|bindawood|بن داود|manuel|nana|نعناع|ninja|نينجا|market|تموينات|بقالة|grocery|supermarket|hypermarket/i],
-  ['car', /aldrees|الدريس|petromin|بترومين|sasco|ساسكو|naft|نفط|petrol|fuel|gas station|محطة|بنزين|aramco|adnoc|tasheel|najm|parking|مواقف|car wash|tire|اطارات/i],
+  ['car', /petromin|بترومين|tasheel|najm|parking|مواقف|car wash|غسيل سيار|tire|اطارات|إطارات/i],
   ['bills', /\bstc\b|mobily|موبايلي|zain|زين|salam|سلام موبايل|virgin|redbull mobile|electric|كهرباء|\bsec\b|water|المياه|sadad|سداد|internet service/i],
   ['health', /nahdi|النهدي|pharma|صيدلية|dawaa|الدواء|whites|hospital|مستشفى|clinic|عيادة|dental|lab\b|bupa|optic/i],
   ['travel', /saudia|السعودية للطيران|flynas|flyadeal|طيران|airline|booking|agoda|airbnb|hotel|فندق|almosafer|المسافر|rehlat|turkish air|pegasus|trip\.com/i],
