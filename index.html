@@ -427,13 +427,13 @@ const num0 = v => { const n = parseFloat(clean(v).replace(/,/g, '')); return n >
 let undo = null, toastEnd = 0;
 function toast(text, back, act = 'تراجع') { $('toast').firstElementChild.textContent = text; undo = back; $('undo').textContent = act; $('undo').hidden = !back; $('toast').hidden = false; clearTimeout(toastEnd); toastEnd = setTimeout(() => $('toast').hidden = true, 7000); }
 // ---- what it was spent on: the trip has kinds of its own, each kept under one of the app's categories so the rest of the app and the sheet still read it
-const USES = [['food', 'مطاعم', 'food'], ['cafe', 'قهوة وحلا', 'food'], ['ride', 'مواصلات', 'ride'], ['shop', 'ملابس وتسوق', 'shop'], ['gift', 'هدايا', 'shop'], ['sight', 'معالم وجولات', 'fun'], ['grocery', 'بقالة', 'grocery'], ['sim', 'شريحة ونت', 'other'], ['other', 'شي ثاني', 'other']];
+const USES = [['food', 'مطاعم', 'food'], ['cafe', 'قهوة وحلا', 'food'], ['ride', 'مواصلات', 'ride'], ['shop', 'ملابس وتسوق', 'shop'], ['gift', 'ورد وهدايا', 'gift'], ['sight', 'معالم وجولات', 'fun'], ['grocery', 'بقالة', 'grocery'], ['sim', 'شريحة ونت', 'other'], ['other', 'شي ثاني', 'other']];
 const USE = { ...Object.fromEntries(USES), cash: 'رسوم السحب' }, CAFE = /coffee|caf[eé]|kahve|espresso|starbucks|baklava|pastane|tatl[ıi]|dondurma|patisserie|chocolat|cikolata|قهوة|كافيه|حلويات/i, MEAL = /restaurant|restoran|resto\b|lokanta|keba[bp]|d[oö]ner|bal[ıi]k|k[oö]fte|\bpide|lahmacun|simit|b[oö]rek|ocakba|steak|et lokanta|مطعم/i;
 // Names in Turkey, for a purchase the app has no other word for
-const THERE = [['sim', /turkcell|vodafone|t[uü]rk telekom|esim|airalo/i], ['ride', /\btaks[iı]\b|\btaxi|bitaksi|istanbulkart|\bmetro\b|marmaray|hava[iı]st|havabus|otob[uü]s|[sş]ehir hatlar|\bido\b|\bi?ett\b|otopark/i], ['sight', /m[uü]ze|museum|saray[ıi] m|topkap[iı]|dolmabah|kulesi|\btower|bosphorus|bo[gğ]az tur|cruise|hamam|\bbilet|ticket|aquarium|akvaryum|miniat[uü]rk|teleferik/i], ['meal', MEAL], ['cafe', CAFE], ['grocery', /migros|\ba ?101\b|\bbim\b|\b[sş]ok\b|carrefour|market|bakkal|b[uü]fe\b/i], ['gift', /hediye|souvenir|gift|lokum/i], ['shop', /waikiki|koton|defacto|\bmavi\b|vakko|boyner|beymen|\bavm\b|outlet|baza?ar\b|[cç]ar[sş][iı]|giyim|tekstil|ayakkab|deri\b|leather|moda\b|gratis|watsons|flo\b/i]];
+const THERE = [['sim', /turkcell|vodafone|t[uü]rk telekom|esim|airalo/i], ['ride', /\btaks[iı]\b|\btaxi|bitaksi|istanbulkart|\bmetro\b|marmaray|hava[iı]st|havabus|otob[uü]s|[sş]ehir hatlar|\bido\b|\bi?ett\b|otopark/i], ['sight', /m[uü]ze|museum|saray[ıi] m|topkap[iı]|dolmabah|kulesi|\btower|bosphorus|bo[gğ]az tur|cruise|hamam|\bbilet|ticket|aquarium|akvaryum|miniat[uü]rk|teleferik/i], ['meal', MEAL], ['cafe', CAFE], ['grocery', /migros|\ba ?101\b|\bbim\b|\b[sş]ok\b|carrefour|market|bakkal|b[uü]fe\b/i], ['gift', /hediye|[cç]i[cç]ek|souvenir|gift|lokum/i], ['shop', /waikiki|koton|defacto|\bmavi\b|vakko|boyner|beymen|\bavm\b|outlet|baza?ar\b|[cç]ar[sş][iı]|giyim|tekstil|ayakkab|deri\b|leather|moda\b|gratis|watsons|flo\b/i]];
 const there = n => { const g = THERE.find(([, r]) => r.test(n)); return g && (g[0] === 'meal' ? 'food' : g[0]); };
 let learned = {}; // the kind he gave a shop once stands for its next purchases
-const useOf = t => t.use || learned[t.key] || ({ food: CAFE.test(t.name) && !MEAL.test(t.name) ? 'cafe' : 'food', ride: 'ride', car: 'ride', shop: 'shop', fun: 'sight', grocery: 'grocery', cash: 'cash' })[t.cat] || (t.manual ? '' : there(t.name)) || 'other';
+const useOf = t => t.use || learned[t.key] || ({ food: CAFE.test(t.name) && !MEAL.test(t.name) ? 'cafe' : 'food', ride: 'ride', car: 'ride', shop: 'shop', fun: 'sight', gift: 'gift', grocery: 'grocery', cash: 'cash' })[t.cat] || (t.manual ? '' : there(t.name)) || 'other';
 const unsure = t => t.counts && !t.manual && !t.use && useOf(t) === 'other';
 const useGrid = on => USES.map(([k, n]) => `<button type="button" data-use="${k}"${on ? ` aria-pressed="${on === k}"` : ''}>${tile(k)}<span>${n}</span></button>`).join('');
 const canLog = () => { const tr = cfg.trip || {}; return !!tr.from && (today() < tr.from || onTrip()); }, inLira = () => cashRate() > 0; // always in lira; riyals only while no rate has arrived
@@ -755,11 +755,11 @@ document.querySelectorAll('.acct').forEach(b => b.onclick = () => { const open =
 const clock = (h, m) => `${+h % 12 || 12}:${m} ${+h < 12 ? 'ص' : 'م'}`;
 // What became of a message: counted, shown only, or set aside and why
 function fate(r) {
-  const raw = (r || []).slice(1).find(x => x), at = raw && stamp(r[0]); if (!raw) return null; const p = parseSMS(raw, at), t = listed().find(x => x.id === p.id), no = bad.find(x => x.raw === noBalance(raw));
+  const raw = (r || []).slice(1).find(x => x), at = r && r[0] && stamp(r[0]); if (!r || !r[0] && !raw) return null; if (!raw) return { at, none: true, text: 'إرسال فاضي من جوالك، بدون نص الرسالة', why: '' }; const p = parseSMS(raw, at), t = listed().find(x => x.id === p.id), no = bad.find(x => x.raw === noBalance(raw));
   return { at, text: p.skip ? '' : `${p.name} ${fmt(p.amount)} ${p.cur === 'SAR' ? 'ريال' : p.cur}`, why: t ? '' : p.skip ? 'ما هي عملية' : no && p.card && !Object.keys(cfg.cards || {}).includes(p.card) ? `ما انحسبت لأنها من بطاقة *${p.card}، مو من بطاقاتك في الأهلي` : no ? `ما انحسبت، ${no.why}` : 'مسجلة من قبل' };
 }
 let known = null, asks = false;
-const texts = () => rows.filter(r => (r || []).slice(1).some(x => x));
+const texts = () => rows.filter(r => (r || []).some(x => x));
 const paste = [() => openAdd(false), 'الصقها'];
 addEventListener('masareefi-sync', e => {
   const s = e.detail, n = new Date(); $('sync').hidden = false; $('sync').classList.toggle('busy', !!s.busy); $('synced').textContent = s.busy ? 'يتحدث…' : s.ok ? clock(n.getHours(), P(n.getMinutes())) : 'بدون اتصال'; if (s.busy) return;
@@ -767,8 +767,8 @@ addEventListener('masareefi-sync', e => {
   if (!s.ok) { if (tap) toast('ما فيه اتصال، هذي آخر بيانات محفوظة'); return; }
   const f = fresh.map(fate).filter(x => x && (x.text || tap)); if (!f.length && !tap) return;
   if (f.length > 1) return toast(`وصلت ${times(f.length)} جديدة${f.some(x => x.why) ? `، منها ${f.filter(x => x.why).length} ما انحسبت` : ''}`);
-  if (f.length) return toast(`وصلت: ${f[0].text || 'رسالة'}${f[0].why ? `. ${f[0].why}` : ''}`);
-  const l = fate(all[all.length - 1]); toast(!l ? 'ما وصلت أي رسالة إلى الآن' : `ما فيه جديد. آخر رسالة وصلت ${l.at && l.at.slice(0, 10) === today() ? 'اليوم' : l.at ? sd(l.at.slice(0, 10)) : ''} ${l.at ? clock(l.at.slice(11, 13), l.at.slice(14, 16)) : ''}${l.text ? `: ${l.text}` : ''}${l.why ? `. ${l.why}` : ''}`, ...paste);
+  if (f.length) return f[0].none ? toast(`وصل ${f[0].text}`, ...paste) : toast(`وصلت: ${f[0].text || 'رسالة'}${f[0].why ? `. ${f[0].why}` : ''}`);
+  const l = fate(all[all.length - 1]); toast(!l ? 'ما وصلت أي رسالة إلى الآن' : `ما فيه جديد. ${l.none ? 'آخر شي وصل' : 'آخر رسالة وصلت'} ${l.at && l.at.slice(0, 10) === today() ? 'اليوم' : l.at ? sd(l.at.slice(0, 10)) : ''} ${l.at ? clock(l.at.slice(11, 13), l.at.slice(14, 16)) : ''}${l.text ? `: ${l.text}` : ''}${l.why ? `. ${l.why}` : ''}`, ...paste);
 });
 const pull = () => { asks = true; tick(); dispatchEvent(new Event('masareefi-pull')); }; $('sync').onclick = pull;
 { // drag the page down from its top to check, as in any other app
