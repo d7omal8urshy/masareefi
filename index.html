@@ -225,7 +225,7 @@ dialog h2{margin:2px 0 4px;font-size:21px}.act{display:flex;flex-wrap:wrap;gap:9
 
 <dialog id="dadd"><form id="fadd"><h2 id="a-title"></h2>
   <div id="a-paste"><label>الصق الرسائل هنا<textarea id="a-sms" rows="6"></textarea></label><p class="soft" id="a-see" style="margin-top:8px"></p></div>
-  <div id="a-man"><div class="two"><label>المبلغ بالريال<input id="a-amt" inputmode="decimal"></label><label>التاريخ<input id="a-day" type="date"></label></div><label>وين؟<input id="a-name"></label><label>التصنيف<select id="a-cat"></select></label></div>
+  <div id="a-man"><div class="two"><label>المبلغ بالريال<input id="a-amt" inputmode="decimal"></label><label>التاريخ<input id="a-day" type="date"></label></div><label>وين؟<input id="a-name"></label><label>التصنيف<select id="a-cat"></select></label><label class="tick"><input type="checkbox" id="a-month"><span>تتكرر كل شهر</span></label></div>
   <p id="a-err" role="alert" style="color:var(--bad);margin-top:10px"></p>
   <div class="act"><button class="main">إضافة</button><button type="button" class="ghost" data-x>إلغاء</button></div></form></dialog>
 
@@ -240,6 +240,7 @@ dialog h2{margin:2px 0 4px;font-size:21px}.act{display:flex;flex-wrap:wrap;gap:9
   <label class="tick"><input type="checkbox" id="e-all"><span id="e-alltxt"></span></label>
   <label>تابعة للرحلة؟<select id="e-trip"><option value="">تلقائي حسب التاريخ</option><option value="yes">نعم (اشتريتها للرحلة)</option><option value="no">لا</option></select></label>
   <label>ملاحظة<input id="e-note"></label>
+  <label class="tick"><input type="checkbox" id="e-month"><span>تتكرر كل شهر</span></label>
   <label class="tick"><input type="checkbox" id="e-hide"><span>لا تحسبها من المصاريف</span></label>
   <div class="act"><button class="main">حفظ</button><button type="button" class="ghost" data-x>إلغاء</button><button type="button" class="ghost" id="e-del" style="color:var(--bad)">حذف</button></div></form></dialog>
 
@@ -283,9 +284,11 @@ function kindOf(t) { // 'out' main to second, 'back' second to main, 'sub' anyth
 const newest = (a, b) => a.at < b.at ? 1 : a.at > b.at ? -1 : 0, listed = () => [...all, ...apart].sort(newest); // everything that arrived, counted or not
 function build() {
   const seen = new Map(); bad = [];
+  // Cash he gives every month: one record, and a copy of it for each month that has come
+  const again = d => { const out = [d]; for (let i = 1; d.monthly && i < 600; i++) { const m = shift(d.when.slice(0, 7), i), [y, n] = m.split('-').map(Number), when = `${m}-${P(Math.min(+d.when.slice(8), new Date(y, n, 0).getDate()))}`; if (when > today() || (d.until && when > d.until)) break; out.push({ ...d, id: d.id + '-' + m, when }); } return out; };
   const put = (raw, at, src) => { const t = parseSMS(raw, at); if (seen.has(t.id)) return; if (t.skip) { seen.set(t.id, null); if (!/رمز|مرفوض/.test(t.skip)) bad.push({ raw: noBalance(raw), why: t.skip }); return; } if (t.own && !t.from && !t.to) [t.from, t.to] = [cfg.main || '', cfg.sub || '']; seen.set(t.id, { ...t, src, raw: noBalance(raw), head: /^حوالة صادرة داخلية[^\n]*\n\s*من/.test(clean(raw)) ? 'typed' : '' }); };
   for (const r of rows) { const c = (r || []).slice(1).find(x => x); if (c) put(c, stamp(r[0]), 'sheet'); }
-  for (const d of own) d.raw ? put(d.raw, d.at, 'own') : seen.set(d.id, { id: d.id, kind: 'buy', amount: d.amount, cur: 'SAR', fees: 0, name: d.name, card: '', at: d.when + 'T12:00', cat: d.cat, use: d.use || '', src: 'own', manual: true });
+  for (const d of own.flatMap(again)) d.raw ? put(d.raw, d.at, 'own') : seen.set(d.id, { id: d.id, kind: 'buy', amount: d.amount, cur: 'SAR', fees: 0, name: d.name, card: '', at: d.when + 'T12:00', cat: d.cat, use: d.use || '', src: 'own', manual: true, monthly: d.monthly });
   const acctOf = {}; for (const t of seen.values()) if (t && t.card && t.from && t.kind !== 'cardpay') acctOf[t.card] = t.from; // some messages name only the card
   for (const t of seen.values()) if (t && t.card && !t.from && !t.to && acctOf[t.card]) t.from = acctOf[t.card];
   const trip = cfg.trip || {}, only = cfg.scope === 'main' && !!cfg.main, two = both(), mine = only || two;
@@ -295,7 +298,7 @@ function build() {
     const e = edits[t.id] || {}, key = keyOf(t.name), rate = t.cur === 'SAR' ? 1 : +(cfg.rates || {})[t.cur] || 0;
     const dir = kindOf(t), inner = dir === 'out' || dir === 'back';
     const cat = (inner && two && 'move') || e.cat || (inner && (only ? 'house' : 'move')) || (t.kind === 'cardpay' && (mine ? 'card' : 'move')) || (t.kind !== 'in' && !t.manual && shops[key]) || t.cat, at = t.at || today() + 'T00:00', d = at.slice(0, 10);
-    const inTrip = e.trip === 'yes' || (e.trip !== 'no' && ![...FIXED, 'subs', 'bills', 'home'].includes(cat) && trip.from && d >= trip.from && d <= (trip.to || trip.from));
+    const inTrip = e.trip === 'yes' || (e.trip !== 'no' && !t.monthly && ![...FIXED, 'subs', 'bills', 'home'].includes(cat) && trip.from && d >= trip.from && d <= (trip.to || trip.from));
     const sar = (t.amount * rate + (t.fees || 0)) * (t.kind === 'refund' || (only && dir === 'back') ? -1 : 1);
     const off = (mine && t.credit) || (only && dir === 'sub'); // paid for later (credit card) or already (second account): shown, never counted
     return { ...t, off, inner: inner && two, name: inner ? (dir === 'out' ? 'تحويل لحساب ' + cfg.sub : two ? 'تحويل لحساب ' + cfg.main : 'رجوع من حساب ' + cfg.sub) : t.name, key, cat, at, d, inTrip: !!inTrip, note: e.note || '', hide: !!e.hide, edit: e, use: e.use || (e.cat && e.cat !== t.cat ? '' : t.use || ''), sar, noRate: !rate, counts: !off && !e.hide && !!rate && cat !== 'move' && cat !== 'income' };
@@ -329,7 +332,7 @@ const pct = (a, b) => b > 0 ? (a > 0 && a / b < .01 ? 'أقل من 1%' : Math.ro
 const times = n => n === 1 ? 'عملية' : n === 2 ? 'عمليتين' : n < 11 ? n + ' عمليات' : n + ' عملية';
 const bar = (k, label, g, top, limit, attr, whole) => `<button ${attr} class="${limit && g.sum > limit ? 'over' : ''}" style="--h:${HUE[k] || HUE.other}">${tile(k)}<span class="nm"><bdi>${esc(label)}</bdi><em>${whole > 0 ? pct(g.sum, whole) + ' من صرفك' : times(g.n)}</em></span><span class="num">${fmt(g.sum)}${limit ? `<em>من ${fmt(limit)}</em>` : ''}</span><span class="t"><i style="width:${Math.max(0, Math.min(100, g.sum / (limit || top) * 100))}%"></i></span></button>`;
 const label = t => t.inner ? 'بين حساباتك' : NAME[t.cat] || t.cat;
-const rowAs = (t, k, kind) => `<button class="row ${t.counts ? '' : t.cat === 'income' ? 'in' : 'out'}" data-id="${esc(t.id)}">${tile(k)}<b><bdi>${esc(t.name)}</bdi></b><span class="num">${t.sar < 0 || t.cat === 'income' ? '+' : ''}${t.noRate ? fmt(t.amount) + ' ' + esc(t.cur) : fmt(Math.abs(t.sar))}</span><small>${[t.name !== kind && kind, t.manual && 'كاش', t.card && ((cfg.cards || {})[t.card] || '*' + t.card), t.inTrip && !['move', 'income'].includes(t.cat) && ((cfg.trip || {}).name || 'رحلة'), t.fees && 'منها رسوم ' + fmt(t.fees), t.note].filter(Boolean).map(esc).join('، ')}${t.noRate ? ' <u>يحتاج سعر صرف</u>' : ''}${t.inTrip && isDraw(t) && !t.hide ? ' <u>دخل في كاش الرحلة</u>' : ''}${t.off && t.credit && t.inTrip && !t.hide ? ' <u>في ميزانية الرحلة</u>' : t.hide || t.off || t.inner ? ' <u>غير محسوبة</u>' : ''}</small></button>`;
+const rowAs = (t, k, kind) => `<button class="row ${t.counts ? '' : t.cat === 'income' ? 'in' : 'out'}" data-id="${esc(t.id)}">${tile(k)}<b><bdi>${esc(t.name)}</bdi></b><span class="num">${t.sar < 0 || t.cat === 'income' ? '+' : ''}${t.noRate ? fmt(t.amount) + ' ' + esc(t.cur) : fmt(Math.abs(t.sar))}</span><small>${[t.name !== kind && kind, t.manual && 'كاش', t.monthly && 'كل شهر', t.card && ((cfg.cards || {})[t.card] || '*' + t.card), t.inTrip && !['move', 'income'].includes(t.cat) && ((cfg.trip || {}).name || 'رحلة'), t.fees && 'منها رسوم ' + fmt(t.fees), t.note].filter(Boolean).map(esc).join('، ')}${t.noRate ? ' <u>يحتاج سعر صرف</u>' : ''}${t.inTrip && isDraw(t) && !t.hide ? ' <u>دخل في كاش الرحلة</u>' : ''}${t.off && t.credit && t.inTrip && !t.hide ? ' <u>في ميزانية الرحلة</u>' : t.hide || t.off || t.inner ? ' <u>غير محسوبة</u>' : ''}</small></button>`;
 const row = t => rowAs(t, t.cat, label(t));
 // The whole bar is the income or the budget, so its empty part is what is left of it
 function slab(el, groups, spent, whole, words) {
@@ -646,14 +649,16 @@ $('fadd').onsubmit = async e => {
   e.preventDefault(); if (!db) { $('a-err').textContent = 'الحفظ غير متاح الآن، انتظر لحظة وجرّب.'; return; }
   const jobs = [], text = $('a-sms').value.trim();
   if (text) for (const s of splitSMS(text)) { const t = parseSMS(s); if (!t.skip && !listed().some(x => x.id === t.id)) jobs.push([t.id, { raw: noBalance(s), at: t.at || nowAt() }]); }
-  else { const a = num($('a-amt').value); if (!a) { $('a-err').textContent = 'اكتب المبلغ أو الصق رسالة.'; return; } jobs.push(['h' + Date.now().toString(36), { amount: a, name: $('a-name').value.trim() || NAME[$('a-cat').value], cat: $('a-cat').value, when: $('a-day').value || today() }]); }
+  else { const a = num($('a-amt').value); if (!a) { $('a-err').textContent = 'اكتب المبلغ أو الصق رسالة.'; return; } jobs.push(['h' + Date.now().toString(36), { amount: a, name: $('a-name').value.trim() || NAME[$('a-cat').value], cat: $('a-cat').value, when: $('a-day').value || today(), ...($('a-month').checked ? { monthly: 1 } : {}) }]); }
   if (!jobs.length) { $('a-err').textContent = 'هذي العمليات مسجلة من قبل، أو الرسالة مو عملية شراء.'; return; }
   try { for (const [id, d] of jobs) await db.doc('tx/' + id).set(d); $('dadd').close(); } catch (x) { $('a-err').textContent = fail(x); }
 };
+const series = t => own.find(o => o.id === t.id.split('-')[0]); // the record behind a cash entry, and behind its copies
 const openEdit = id => { cur = listed().find(t => t.id === id); if (!cur) return;
+  { const o = cur.manual && series(cur); $('e-month').checked = !!(o && o.monthly && !o.until); $('e-month').parentNode.hidden = !o || !!o.try || !!cur.use || (cur.inTrip && !o.monthly) || !!(o.until && o.until < today()); }
   { const box = document.createElement('div'); box.innerHTML = tile(cur.cat); $('e-ic').style.cssText = box.firstChild.style.cssText; $('e-ic').innerHTML = box.firstChild.innerHTML; } $('e-name').textContent = cur.name; $('e-info').textContent = `${fmt(cur.amount)} ${cur.cur === 'SAR' ? 'ريال' : cur.cur}${cur.fees ? ` + رسوم ${fmt(cur.fees)}` : ''}${cur.foreign || written(cur) ? ` (${cur.foreign || fmt(written(cur)) + ' ليرة'})` : ''}، ${longDay(cur.d)}${cur.manual ? '' : ' ' + cur.at.slice(11)}${cur.off ? (cur.credit ? '. من الفيزا، وينحسب سدادها بس.' : `. من حساب ${cfg.sub}، وتحويلك له محسوب من قبل.`) : cur.inner ? '. بين حساباتك، فما ينحسب صرف.' : ''}`; $('e-cat').parentNode.hidden = cur.inner;
   $('e-cat').value = cur.cat; $('e-all').checked = !cur.manual && !cur.edit.cat; $('e-all').parentNode.hidden = cur.manual || cur.inner || cur.kind === 'in'; $('e-alltxt').textContent = `طبّق التصنيف على كل عمليات ${cur.name}`;
-  $('e-trip').value = cur.edit.trip || ''; $('e-note').value = cur.note; $('e-hide').checked = cur.hide; $('e-hide').parentNode.hidden = cur.off || cur.inner; $('e-del').hidden = cur.src !== 'own'; $('e-del').textContent = 'حذف'; $('dedit').showModal(); };
+  $('e-trip').value = cur.edit.trip || ''; $('e-note').value = cur.note; $('e-hide').checked = cur.hide; $('e-hide').parentNode.hidden = cur.off || cur.inner; $('e-del').hidden = cur.src !== 'own' || (cur.manual && cur.id.includes('-')); $('e-del').textContent = 'حذف'; $('dedit').showModal(); };
 document.addEventListener('click', e => { const b = e.target.closest('.row'); if (b) openEdit(b.dataset.id); });
 $('fedit').onsubmit = async e => {
   e.preventDefault(); if (!db || !cur) return; const cat = $('e-cat').value, d = {}, every = $('e-all').checked && !$('e-all').parentNode.hidden;
@@ -662,10 +667,12 @@ $('fedit').onsubmit = async e => {
   try {
     if (every && cat !== cur.cat && cur.key) await db.doc('shops/' + idOf(cur.key)).set({ key: cur.key, cat });
     if (Object.keys(d).length) await db.doc('edits/' + cur.id).set(d); else if (edits[cur.id]) await db.doc('edits/' + cur.id).delete();
+    const o = cur.manual && !$('e-month').parentNode.hidden && series(cur), on = $('e-month').checked;
+    if (o && on !== !!(o.monthly && !o.until)) { const { id, until, ...rest } = o; await db.doc('tx/' + id).set(on ? { ...rest, monthly: 1 } : { ...rest, until: today() }); } // stopping keeps the months already counted
     $('dedit').close();
   } catch (x) { $('e-info').textContent = fail(x); }
 };
-$('e-del').onclick = async () => { if ($('e-del').textContent === 'حذف') { $('e-del').textContent = 'متأكد؟ اضغط للحذف'; return; } try { await db.doc('tx/' + cur.id).delete(); $('dedit').close(); } catch (x) { $('e-info').textContent = fail(x); } };
+$('e-del').onclick = async () => { if ($('e-del').textContent === 'حذف') { $('e-del').textContent = cur.monthly ? 'متأكد؟ تنحذف من كل الشهور' : 'متأكد؟ اضغط للحذف'; return; } try { await db.doc('tx/' + cur.id).delete(); $('dedit').close(); } catch (x) { $('e-info').textContent = fail(x); } };
 $('s-scope').onchange = () => $('w-bal2').hidden = $('s-scope').value !== 'both' || !cfg.sub;
 $('setup').oninput = () => { dirty = true; $('s-save').textContent = 'حفظ'; };
 $('setup').onsubmit = async e => {
