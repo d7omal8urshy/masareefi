@@ -101,9 +101,17 @@ main>section{animation:come .32s var(--fine)}
 #axis{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);margin-top:9px}#sub{margin:10px 0 0}#sub:empty{display:none}
 .more{width:100%;min-height:50px;border-radius:17px;background:var(--plane);font-weight:600;margin-top:10px;transition:transform .28s var(--spring)}.more:active{transform:scale(.97)}
 </style>
+<style>
+#rent{border-radius:26px;padding:16px;background:light-dark(#fbeee2,#33271c)}#rent .top{display:flex;gap:14px;align-items:center}#rent .tile{background:light-dark(#fff,#ffffff14)}#rsay b{display:block;font-size:18px;line-height:1.45}#rsay em{display:block;font-style:normal;font-size:13px;color:light-dark(#6b5038,#d9bfa6)}
+#rent .track2{height:14px;border-radius:7px;background:light-dark(#fff,#ffffff17);overflow:hidden;margin:16px 0 8px}#rbar{display:block;height:100%;border-radius:7px;background:#c9834b;transition:width .6s var(--fine)}#rent .two2{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:light-dark(#6b5038,#d9bfa6)}#rent p{margin:12px 0 0;font-size:14px}#rent .act{margin-top:14px}#rent .ghost{flex:1;background:light-dark(#fff,#ffffff17)}
+#rent summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;margin:8px 0 -10px;font-weight:600;font-size:14px;cursor:pointer;list-style:none}#rent summary::-webkit-details-marker{display:none}#rent summary::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 5px 4px;transition:transform .3s var(--spring)}#rent details[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}
+#rnext{padding:6px 0 4px}#rnext div{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:10px 0;border-top:1px solid light-dark(#ecd6c1,#ffffff1c)}#rnext span{font-weight:600}#rnext em{grid-column:1/-1;font-style:normal;font-size:13px;color:light-dark(#6b5038,#d9bfa6)}
+</style>
 <section id="v-month">
   <div class="soft" id="lead">صرفت هذا الشهر</div><div id="total" class="num total">0 <span>ريال</span></div><p class="soft" id="split" style="margin:0"></p>
   <button class="slab" id="slab"></button>
+  <h2 id="renth" hidden>إيجار الشقة</h2>
+  <div id="rent" hidden><div class="top"><i class="tile" style="--h:#c9834b"><svg><use href="#i-home"/></svg></i><div id="rsay" role="status"></div></div><div class="track2"><i id="rbar"></i></div><div class="two2"><span id="rgot" class="num"></span><span id="rleft" class="num"></span></div><p id="rhit" hidden></p><p id="rday" hidden></p><div class="act"><button id="r-put" class="main"></button><button id="r-paid" class="ghost" hidden></button></div><details><summary>الدفعات الجاية</summary><div id="rnext"></div></details></div>
   <h2>وين راحت فلوسك</h2><div class="bars" id="cats"></div>
   <h2>آخر العمليات</h2><div id="last"></div><button class="more" id="seeall">كل العمليات</button>
   <h2>يوم بيوم</h2><div id="strip"><p id="dayline"></p><div id="days" role="img" aria-label="الصرف اليومي"></div><div id="axis"></div><p class="soft" id="sub"></p></div>
@@ -135,7 +143,7 @@ main>section{animation:come .32s var(--fine)}
 #c-log{width:100%;margin-top:13px}
 #wallet{border-radius:26px;padding:16px;background:var(--plane)}#wallet .top{display:flex;gap:14px;align-items:center}#wsum b{display:block;font-size:17px;line-height:1.45}#wsum b.big{font-size:28px}#wsum em{display:block;font-style:normal;font-size:13px;color:var(--soft)}#wallet .act{margin-top:14px}#wallet .ghost{background:var(--card);flex:1}
 .uses{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}.uses button{display:grid;justify-items:center;gap:7px;padding:13px 4px 11px;border-radius:20px;background:var(--plane);font-size:13px;font-weight:500;transition:transform .28s var(--spring)}.uses button:active{transform:scale(.93);transition-duration:.08s}#tlisth{display:flex;justify-content:space-between;align-items:center;gap:12px;scroll-margin-top:calc(16px + env(safe-area-inset-top,0px))}#tall{min-height:44px;padding:0 4px;font-size:14px;font-weight:600;color:var(--act)}.typing #dspend h2,.typing #sp-say{display:none}.typing .uses{gap:7px;margin-top:7px}.typing .uses button{gap:3px;padding:7px 4px 6px}.typing .uses .tile{width:36px;height:36px;border-radius:12px}.typing .uses .tile svg{width:28px;height:28px}.typing dialog{padding-bottom:12px}.uses [aria-pressed=true]{box-shadow:inset 0 0 0 2.5px var(--sea);font-weight:700}#tlog{width:100%;margin-top:4px}#tcats [aria-pressed=true] .nm bdi{color:var(--act)}
-.lira input{font-size:26px;font-weight:700;min-height:60px}#inlist>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}#inlist:not(:empty){margin-top:20px}#inlist b{display:block}#inlist em{font-style:normal;font-size:13px;color:var(--soft)}#inlist .ghost{min-height:44px;padding:6px 16px;font-size:14px}
+.lira input{font-size:26px;font-weight:700;min-height:60px}.kept>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.kept:not(:empty){margin-top:20px}.kept b{display:block}.kept em{font-style:normal;font-size:13px;color:var(--soft)}.kept .ghost{min-height:44px;padding:6px 16px;font-size:14px}
 #toast{position:fixed;z-index:5;inset-inline:18px;bottom:calc(104px + env(safe-area-inset-bottom,0px));max-width:524px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 18px;min-height:52px;border-radius:18px;background:light-dark(#10243a,#eef3f7);color:light-dark(#fff,#10243a);font-size:14px;animation:pop .32s var(--spring)}#toast button{font-weight:700;min-height:44px;padding:0 8px;color:light-dark(#ffd67a,#0b6573)}@keyframes pop{from{opacity:0;transform:translateY(16px)}}
 #in-rate.bad{color:var(--bad)}#in-rate:empty{display:none}.err{color:var(--bad);font-size:14px;margin:10px 0 0}.err:empty{display:none}
 #crate{margin:12px 0 0;font-size:13px;color:light-dark(#66531f,#dcc78f)}#conv.none #quick{display:none}
@@ -172,6 +180,7 @@ main>section{animation:come .32s var(--fine)}
   <form id="setup">
     <div class="group" style="margin-top:16px"><h3>أرصدتك</h3><div class="two"><label><span id="l-bal">رصيد حسابك الآن</span><input id="s-bal" inputmode="decimal"></label><label id="w-bal2"><span id="l-bal2"></span><input id="s-bal2" inputmode="decimal"></label></div><p class="soft" style="margin:10px 0 0">عدّله لو اختلف عن البنك، والتطبيق يكمل منه.</p></div>
     <div class="group"><h3>الشهر والراتب</h3><div class="two"><label>ميزانية الشهر (ريال)<input id="s-budget" inputmode="decimal"></label><label>يبدأ شهرك يوم<input id="s-start" inputmode="numeric" placeholder="1"></label></div><label>موعد الراتب الجاي (اتركه فاضي، إلا إذا أُعلن موعد مختلف)<input id="s-payday" type="date"></label></div>
+    <div class="group"><h3>إيجار الشقة</h3><div class="two"><label>قيمة الدفعة (ريال)<input id="s-ramount" inputmode="decimal"></label><label>كل كم شهر<input id="s-revery" inputmode="numeric" placeholder="6"></label></div><label>تاريخ آخر دفعة<input id="s-rlast" type="date"></label></div>
     <div class="group"><h3>الرحلة</h3><div class="two"><label>الاسم<input id="s-tname"></label><label>ميزانية الصرف هناك (ريال)<input id="s-tbudget" inputmode="decimal"></label><label>من<input id="s-tfrom" type="date"></label><label>إلى<input id="s-tto" type="date"></label></div><label>سعر الفندق (ريال)، خارج الميزانية<input id="s-thotel" inputmode="decimal"></label></div>
     <div class="group"><h3>المظهر</h3><div class="seg" id="s-theme" role="radiogroup" aria-label="المظهر"><label><input type="radio" name="theme" value="light">أبيض</label><label><input type="radio" name="theme" value="dark">داكن</label><label><input type="radio" name="theme" value="auto">مثل الجوال</label></div></div>
     <div class="group" style="padding-block:6px">
@@ -205,8 +214,9 @@ dialog h2{margin:2px 0 4px;font-size:21px}.act{display:flex;flex-wrap:wrap;gap:9
 <div id="toast" role="status" hidden><span></span><button id="undo">تراجع</button></div>
 <dialog id="dspend"><h2 id="sp-title"></h2><div class="two"><label class="lira"><span id="sp-unit"></span><input id="sp-amt" inputmode="decimal" autocomplete="off"></label><label class="lira">التاريخ<input id="sp-day" type="date" style="font-size:16px;font-weight:400;min-height:60px"></label></div><p class="soft" id="sp-sar" style="margin:7px 4px 0"></p><p class="err" id="sp-err" role="alert"></p><p style="margin:16px 0 0;font-weight:600">على وش صرفتها؟ اضغط وتنحفظ</p><div id="spots" class="uses"></div><p class="soft" id="sp-say" style="margin:16px 4px 0"></p></dialog>
 <dialog id="dkind"><h2 id="k-name" tabindex="-1" autofocus style="outline:0"></h2><p class="soft" id="k-info" style="margin:0"></p><p style="margin:16px 0 0;font-weight:600">وش كانت؟ اضغط وتنحفظ</p><div id="kinds" class="uses"></div><p class="err" id="k-err" role="alert"></p><div class="act"><button type="button" class="ghost" id="k-more">تعديل ثاني أو حذف</button><button type="button" class="ghost" data-x>إغلاق</button></div></dialog>
-<dialog id="dcashin"><form id="fcashin"><h2>ضيف كاش</h2><p class="soft">الليرات اللي استلمتها من محل الصرافة. أما السحب من الصراف هناك فينضاف لحاله من رسالة البنك.</p><div class="two"><label class="lira">كم ليرة استلمت؟<input id="in-try" inputmode="decimal" autocomplete="off"></label><label class="lira">كم ريال دفعت؟<input id="in-sar" inputmode="decimal" autocomplete="off" placeholder="اختياري"></label></div><p class="soft" id="in-rate" style="margin:10px 4px 0"></p><p class="err" id="in-err" role="alert"></p><div class="act"><button class="main">ضيف</button><button type="button" class="ghost" data-x>إلغاء</button></div><div id="inlist"></div></form></dialog>
+<dialog id="dcashin"><form id="fcashin"><h2>ضيف كاش</h2><p class="soft">الليرات اللي استلمتها من محل الصرافة. أما السحب من الصراف هناك فينضاف لحاله من رسالة البنك.</p><div class="two"><label class="lira">كم ليرة استلمت؟<input id="in-try" inputmode="decimal" autocomplete="off"></label><label class="lira">كم ريال دفعت؟<input id="in-sar" inputmode="decimal" autocomplete="off" placeholder="اختياري"></label></div><p class="soft" id="in-rate" style="margin:10px 4px 0"></p><p class="err" id="in-err" role="alert"></p><div class="act"><button class="main">ضيف</button><button type="button" class="ghost" data-x>إلغاء</button></div><div id="inlist" class="kept"></div></form></dialog>
 <dialog id="dcount"><form id="fcount"><h2>عدّ كاشك</h2><label class="lira">كم ليرة معك الحين؟<input id="co-amt" inputmode="decimal" autocomplete="off"></label><p id="co-say" style="margin:12px 0 0" role="status"></p><p class="err" id="co-err" role="alert"></p><div class="act"><button class="main">احفظ</button><button type="button" class="ghost" data-x>إلغاء</button></div></form></dialog>
+<dialog id="drent"><form id="frent"><h2>إيجار الشقة</h2><label class="lira">كم ريال جنّبت؟<input id="r-amt" inputmode="decimal" autocomplete="off"></label><p class="soft" style="margin:10px 4px 0">التجنيب ما ينحسب صرف. ينحسب الإيجار لما تدفعه.</p><p class="err" id="r-err" role="alert"></p><div class="act"><button class="main">احفظ</button><button type="button" class="ghost" data-x>إلغاء</button></div><div id="rlist" class="kept"></div></form></dialog>
 <dialog id="dmenu"><h2>وش تضيف؟</h2>
   <button class="pick" id="m-sms"><i class="tile" style="--h:#19a7c4"><svg viewBox="0 0 48 48"><path d="M8 9h32a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H23l-9.5 7.5V36H8a4 4 0 0 1-4-4V13a4 4 0 0 1 4-4z" fill="#19a7c4"/><path d="M30 9h10a4 4 0 0 1 4 4v19a4 4 0 0 1-4 4H30z" fill="#0c7488" opacity=".5"/><path d="M12 18h22M12 26h14" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg></i><span>لصق رسائل البنك<small>رسالة وحدة أو أكثر</small></span></button>
   <button class="pick" id="m-cash"><i class="tile" style="--h:#3ca871"><svg><use href="#i-cash"/></svg></i><span>مصروف كاش<small>أي شي ما له رسالة</small></span></button>
@@ -516,6 +526,38 @@ function drawTrip() {
   $('tlisth').firstChild.textContent = tripUse ? `العمليات: ${USE[tripUse]}` : 'العمليات'; $('tall').hidden = !tripUse;
   put($('tlist'), grouped(some, tripRow) || '<p class="soft">بتظهر هنا عمليات الرحلة.</p>');
 }
+
+// ---- the rent: a payment every few months, gathered a little from each salary
+const addMonths = (s, n) => { const [y, m, d] = s.split('-').map(Number), e = new Date(y, m + n, 0).getDate(); return day(new Date(y, m - 1 + n, Math.min(d, e))); };
+const dated = d => `${sd(d)} ${d.slice(0, 4)}`;
+// Salaries that can still go to the next payment: after the last one, before the next, this month's own included.
+// What was put aside earlier comes off first, so a month that was skipped is shared over the ones left.
+function rentPlan(r = cfg.rent, now = today()) {
+  if (!r || !(+r.amount > 0) || !r.last) return null;
+  const every = +r.every || 6, due = addMonths(r.last, every), k0 = monthOf(now), put = r.put || [], open = k => opens(...k.split('-').map(Number));
+  let n = 0; for (let k = k0; open(k) < due && n < 60; k = shift(k, 1)) if (open(k) > r.last) n++;
+  const mine = open(k0) > r.last && open(k0) < due, got = put.reduce((s, p) => s + p.sar, 0), here = put.filter(p => p.at >= open(k0)).reduce((s, p) => s + p.sar, 0);
+  const rest = Math.max(0, r.amount - got), each = n ? Math.ceil((r.amount - got + (mine ? here : 0)) / n) : rest, need = mine ? Math.max(0, Math.min(rest, each - here)) : 0;
+  const after = n - (mine ? 1 : 0), next = after > 0 ? Math.ceil(rest / after) : 0, days = Math.round((new Date(due) - new Date(now)) / 864e5);
+  return { amount: +r.amount, every, due, put, got, here, rest, n, mine, need, next, days, steady: Math.ceil(r.amount / every), salary: open(shift(k0, 1)) };
+}
+// The payment itself, once the bank reports it
+const rentPaid = p => all.find(t => !t.manual && !t.hide && t.kind !== 'in' && t.cat !== 'income' && Math.abs(t.sar - p.amount) <= 60 && Math.abs(new Date(t.d) - new Date(p.due)) <= 45 * 864e5);
+function drawRent() {
+  const p = rentPlan(); $('renth').hidden = $('rent').hidden = !p; if (!p) return;
+  const hit = rentPaid(p), sar = n => `${fmt(Math.round(n))} ريال`, full = p.rest <= 0, b = balance(), left = b && Math.round((new Date(p.salary) - new Date(today())) / 864e5);
+  const head = full ? 'جمعت الإيجار كامل' : p.days < 0 ? `باقي عليك ${sar(p.rest)}` : p.need > 0 ? `اجمع ${sar(p.need)} هذا الشهر` : p.mine ? 'تم إيجار هذا الشهر' : `ابدأ من راتب ${sd(p.salary)}`;
+  const when = `${sar(p.amount)} ${p.days < 0 ? 'كان موعدها' : 'موعدها'} ${dated(p.due)}${p.days > 0 ? `، باقي ${daysWord(p.days)}` : p.days === 0 ? '، اليوم' : ''}.`;
+  put($('rsay'), `<b>${head}</b><em>${when}${!full && !p.need && p.next ? ` الجاي ${sar(p.next)} من كل راتب.` : ''}</em>`);
+  $('rbar').style.width = Math.min(100, p.got / p.amount * 100) + '%'; $('rgot').textContent = `جمعت ${fmt(p.got)} من ${fmt(p.amount)}`; $('rleft').textContent = full ? '' : `باقي ${fmt(p.rest)}`;
+  $('rday').textContent = p.need > 0 && b && left > 0 && b.now > p.need ? `إذا جنّبتها يبقى لك ${fmt(Math.floor((b.now - p.need) / left))} ريال باليوم إلى الراتب.` : ''; $('rday').hidden = !$('rday').textContent;
+  $('r-put').textContent = p.need > 0 ? 'جنّبت المبلغ' : 'عدّل اللي جمعته'; $('r-put').className = p.need > 0 && !hit ? 'main' : 'ghost';
+  $('r-paid').hidden = !(hit || p.days <= 30); $('r-paid').className = hit || full || p.days <= 0 ? 'main' : 'ghost'; $('r-paid').textContent = 'دفعت الإيجار';
+  $('rhit').hidden = !hit; if (hit) $('rhit').textContent = `وصلت رسالة بمبلغ ${sar(hit.sar)} يوم ${longDay(hit.d)}. إذا هذا الإيجار اضغط «دفعت الإيجار».`;
+  put($('rnext'), [0, 1, 2].map(i => `<div><span>${dated(addMonths(p.due, i * p.every))}</span><b class="num">${fmt(p.amount)} ريال</b><em>${i ? `${fmt(p.steady)} من كل راتب، ${p.every} رواتب` : full ? 'جاهزة' : p.n > 1 ? `${fmt(p.need || p.next)} من كل راتب، باقي ${p.n - (p.need ? 0 : p.mine ? 1 : 0)} رواتب` : `باقي ${fmt(p.rest)}`}</em></div>`).join(''));
+}
+function drawPuts() { const p = rentPlan(); put($('rlist'), p.put.map((x, i) => `<div><span><b class="num">${fmt(x.sar)} ريال</b><em>${dated(x.at)}</em></span><button type="button" class="ghost" data-i="${i}">حذف</button></div>`).join('')); }
+const saveRent = more => { const r = { ...cfg.rent, ...more }; return db.doc('app/settings').update({ rent: { amount: r.amount, every: r.every, last: r.last, put: r.put || [] } }); }; // always in this order: the sheet reads it with a pattern
 const cents = n => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 // Balances he typed, each moved by every bank message after it. Credit card purchases and hand-typed cash touch neither account.
 function balance() {
@@ -543,7 +585,7 @@ function drawBalance() {
   $('balsub').textContent = [pair ? b.parts.length < 2 && `اكتب رصيد ${cfg.sub} في الإعداد` : b.n ? `محدّث بعد ${b.n} من العمليات` : `حسب رصيدك ${longDay(d)} ${h}`, b.missing && 'ناقصه عمليات بلا سعر صرف'].filter(Boolean).join('، ');
 }
 const held = i => { const b = balance(), p = b && b.parts[i]; return p ? p[1].toFixed(2) : ''; };
-const FIELDS = { payday: c => c.payday, scope: c => c.scope || 'all', bal: () => held(0), bal2: () => held(1), budget: c => c.budget, start: c => c.start, tname: c => (c.trip || {}).name, tbudget: c => (c.trip || {}).budget, thotel: c => (c.trip || {}).hotel, tfrom: c => (c.trip || {}).from, tto: c => (c.trip || {}).to, TRY: c => (c.rates || {}).TRY, USD: c => (c.rates || {}).USD, EUR: c => (c.rates || {}).EUR, GBP: c => (c.rates || {}).GBP };
+const FIELDS = { ramount: c => (c.rent || {}).amount, revery: c => (c.rent || {}).every, rlast: c => (c.rent || {}).last, payday: c => c.payday, scope: c => c.scope || 'all', bal: () => held(0), bal2: () => held(1), budget: c => c.budget, start: c => c.start, tname: c => (c.trip || {}).name, tbudget: c => (c.trip || {}).budget, thotel: c => (c.trip || {}).hotel, tfrom: c => (c.trip || {}).from, tto: c => (c.trip || {}).to, TRY: c => (c.rates || {}).TRY, USD: c => (c.rates || {}).USD, EUR: c => (c.rates || {}).EUR, GBP: c => (c.rates || {}).GBP };
 let dirty = false;
 function drawSetup() {
   $('link').textContent = sheet === 'ok' ? `مربوط تلقائياً. وصلت ${rows.length} رسالة.` : sheet === 'wait' ? 'جاري قراءة الرسائل…' : sheet;
@@ -564,7 +606,7 @@ function draw() {
   $('prev').hidden = $('next').hidden = !nav; $('next').disabled = month >= monthOf(today()); $('next').style.opacity = $('next').disabled ? .35 : 1; $('head').hidden = view === 'trip'; $('head').style.paddingTop = view === 'month' ? '' : '10px';
   for (const v of ['month', 'list', 'trip', 'setup']) $('v-' + v).hidden = v !== view;
   document.querySelectorAll('nav [data-v]').forEach(b => b.dataset.v === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  drawTrip(); drawBalance(); ({ month: drawMonth, list: drawList, trip: () => 0, setup: drawSetup })[view]();
+  drawTrip(); drawBalance(); drawRent(); ({ month: drawMonth, list: drawList, trip: () => 0, setup: drawSetup })[view]();
 }
 const say = t => { $('note').textContent = t || ''; $('note').hidden = !t; };
 const ORDER = ['month', 'list', '', 'trip', 'setup'];
@@ -627,6 +669,7 @@ $('setup').onsubmit = async e => {
   const v = i => $('s-' + i).value.trim(), limits = {}, cards = {};
   document.querySelectorAll('[id^=s-c-]').forEach(i => limits[i.id.slice(4)] = num(i.value)); document.querySelectorAll('[id^=s-k-]').forEach(i => cards[i.id.slice(4)] = i.value.trim());
   const d = { budget: num(v('budget')), start: Math.min(28, Math.floor(num(v('start')) || 1)), limits, cards, trip: { name: v('tname'), budget: num(v('tbudget')), hotel: num(v('thotel')), from: v('tfrom'), to: v('tto') }, fxAt: cfg.fxAt && num(v('TRY')) === (cfg.rates || {}).TRY ? cfg.fxAt : null, rates: { TRY: num(v('TRY')), USD: num(v('USD')), EUR: num(v('EUR')), GBP: num(v('GBP')) } };
+  d.rent = num(v('ramount')) && v('rlast') ? { amount: num(v('ramount')), every: Math.min(24, Math.round(num(v('revery')) || 6)), last: v('rlast'), put: (cfg.rent || {}).put || [] } : null;
   d.scope = v('scope'); d.payday = v('payday');
   for (const k of ['bal', 'bal2']) if (v(k) !== $('s-' + k).dataset.was) { const a = parseFloat(clean(v(k)).replace(/,/g, '')); d[k] = isNaN(a) ? null : { amount: a, at: nowAt() }; }
   try { cfgHas ? await db.doc('app/settings').update(d) : await db.doc('app/settings').set(d); dirty = false; picked = null; $('s-save').textContent = 'انحفظ'; draw(); } catch (x) { say(fail(x)); }
@@ -680,6 +723,13 @@ $('fcount').onsubmit = async e => {
   } catch (x) { $('co-err').textContent = fail(x); }
 };
 $('m-cash').onclick = () => { if (onTrip() && inLira()) { $('dmenu').close(); openSpend(); } else openAdd(true); };
+$('r-put').onclick = () => { const p = rentPlan(); if (!p || !cfgOk || !db) return; tick(); $('r-amt').value = p.need ? fmt(p.need) : ''; $('r-err').textContent = ''; drawPuts(); $('drent').showModal(); };
+$('frent').onsubmit = async e => { e.preventDefault(); const n = num($('r-amt').value), was = cfg.rent.put || []; if (!n) { $('r-err').textContent = 'اكتب كم جنّبت.'; return; } try { await saveRent({ put: [...was, { at: today(), sar: n }] }); tick(); $('drent').close(); toast(`انضافت ${fmt(n)} ريال للإيجار`, () => saveRent({ put: was })); } catch (x) { $('r-err').textContent = fail(x); } };
+$('rlist').onclick = async e => { const i = e.target.dataset.i; if (i == null) return; try { await saveRent({ put: (cfg.rent.put || []).filter((x, n) => n !== +i) }); drawPuts(); const p = rentPlan(); $('r-amt').value = p.need ? fmt(p.need) : ''; } catch (x) { $('r-err').textContent = fail(x); } };
+$('r-paid').onclick = async () => { // the next round starts; what was gathered beyond the payment goes with it, and a transfer to the landlord stops counting as family
+  const p = rentPlan(), was = cfg.rent, hit = p && rentPaid(p), old = hit && edits[hit.id]; if (!p || !db) return; const back = () => old ? db.doc('edits/' + hit.id).set(old) : db.doc('edits/' + hit.id).delete(); let moved = false;
+  try { await saveRent({ last: p.due, put: p.got > p.amount ? [{ at: p.due, sar: p.got - p.amount }] : [] }); if (hit && hit.cat !== 'home') { await db.doc('edits/' + hit.id).set({ ...hit.edit, cat: 'home' }); moved = true; } tick(); toast(`انسجل الدفع. الجاي ${dated(addMonths(p.due, p.every))}`, async () => { await saveRent(was); if (moved) await back(); }); } catch (x) { say(fail(x)); }
+};
 $('thotel').onclick = () => { go('setup'); $('s-thotel').scrollIntoView({ block: 'center' }); $('s-thotel').focus({ preventScroll: true }); };
 addEventListener('masareefi-sync', e => { if (!e.detail.busy && e.detail.ok) freshRate(); });
 $('trate').onclick = () => { go('setup'); const d = $('s-TRY').closest('details'); d.open = true; d.scrollIntoView({ block: 'center' }); };
