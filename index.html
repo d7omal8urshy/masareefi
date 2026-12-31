@@ -65,7 +65,7 @@ label{display:block;margin-top:16px;font-size:13px;color:var(--soft)}label>input
 </svg>
 <style>
 #top{display:flex;align-items:center;gap:10px;padding-top:12px;min-height:60px}#top svg.mark{width:34px;height:34px}#top strong{font-size:18px;flex:1}
-#sync{display:flex;align-items:center;gap:7px;min-height:44px;font-size:13px;color:var(--soft);transition:transform .28s var(--spring)}#sync:active{transform:scale(.94)}#sync svg{width:18px;height:18px}#sync.busy svg{animation:spin .9s linear infinite}
+#sync span{text-align:end;line-height:1.3}#sync b{display:block;font-size:14px;font-weight:600;color:var(--act)}#sync em{font-style:normal;font-size:12px}#sync{display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 14px;border-radius:16px;background:var(--plane);color:var(--soft);transition:transform .28s var(--spring)}#sync:active{transform:scale(.94)}#sync svg{width:21px;height:21px;color:var(--act)}#sync.busy svg{animation:spin .9s linear infinite}
 #note{margin-top:12px;padding:12px 16px;background:var(--plane);border-radius:16px;font-size:14px}
 /* the purse: two cards in one pocket, so the total is always the two of them */
 #hero{padding-top:10px}.acct{display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;text-align:start;padding:0 20px 30px;border-radius:22px 22px 0 0;color:#10243a;margin-bottom:-26px;transition:padding .42s var(--spring),transform .3s var(--spring)}
@@ -77,11 +77,11 @@ label{display:block;margin-top:16px;font-size:13px;color:var(--soft)}label>input
 #pay{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}#pay>span{background:#ffffff1c;border-radius:16px;padding:11px 14px}#pay em{font-style:normal;display:block;font-size:12.5px;color:#cfe6ea}#pay strong{display:block;font-size:19px;line-height:1.45}#pay>span:only-child{grid-column:1/-1}
 #head{display:flex;align-items:center;gap:8px;padding-top:26px}#head h1{flex:1;font-size:19px;font-weight:700;margin:0;line-height:1.35}#head svg{width:20px;height:20px}
 </style>
-<div id="top"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="28" height="20" rx="6" fill="#ffd67a"/><rect x="7.5" y="12" width="33" height="20" rx="6" fill="#ff8a73"/><path d="M4 24c0-3 2-4.5 5-4.5h7.5c3 0 3 5 7.5 5s4.5-5 7.5-5H39c3 0 5 1.5 5 4.5v11a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8z" fill="#0b4f5c"/></svg><strong>مصاريفي</strong><button id="sync" hidden aria-label="حدّث الآن"><span id="synced"></span><svg viewBox="0 0 24 24" class="line"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3.5V8h-4.5"/></svg></button></div>
+<div id="top"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="6" width="28" height="20" rx="6" fill="#ffd67a"/><rect x="7.5" y="12" width="33" height="20" rx="6" fill="#ff8a73"/><path d="M4 24c0-3 2-4.5 5-4.5h7.5c3 0 3 5 7.5 5s4.5-5 7.5-5H39c3 0 5 1.5 5 4.5v11a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8z" fill="#0b4f5c"/></svg><strong>مصاريفي</strong><button id="sync" hidden aria-label="تحديث"><span><b>تحديث</b><em id="synced"></em></span><svg viewBox="0 0 24 24" class="line"><path d="M20 12a8 8 0 1 1-2.5-5.8M20 3.5V8h-4.5"/></svg></button></div>
 <section id="hero">
   <button class="acct" id="acc2" aria-expanded="false" hidden><span></span><strong class="num"></strong><small></small></button>
   <button class="acct" id="acc1" aria-expanded="false" hidden><span></span><strong class="num"></strong><small></small></button>
-  <button id="bal"><svg class="lip" viewBox="0 0 360 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V24C0 8 8 1 24 1h86c26 0 30 20 70 20s44-20 70-20h86c16 0 24 7 24 23v10z" fill="var(--sea)"/><path d="M9 34V25C9 14 14 9 25 9h83c22 0 30 20 72 20s50-20 72-20h83c11 0 16 5 16 16v9" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="6 5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><span class="in"><span id="balname">رصيدك الآن</span><b class="num" id="balnum">0</b><small id="balsub"></small><span id="pay"><span><em>الراتب بعد</em><strong id="payleft" class="num"></strong><em id="paywhen"></em></span><span id="ratebox"><em>تقدر تصرف باليوم</em><strong id="payrate" class="num"></strong><em>إلى الراتب</em></span></span></span></button>
+  <button id="bal"><svg class="lip" viewBox="0 0 360 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V24C0 8 8 1 24 1h86c26 0 30 20 70 20s44-20 70-20h86c16 0 24 7 24 23v10z" fill="var(--sea)"/><path d="M9 34V25C9 14 14 9 25 9h83c22 0 30 20 72 20s50-20 72-20h83c11 0 16 5 16 16v9" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="6 5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg><span class="in"><span id="balname">رصيدك الآن</span><b class="num" id="balnum">0</b><small id="balsub"></small><span id="pay"><span><em>الراتب بعد</em><strong id="payleft" class="num"></strong><em id="paywhen"></em></span><span id="ratebox"><em>تقدر تصرف باليوم</em><strong id="payrate" class="num"></strong><em id="ratesay">إلى الراتب</em></span></span></span></button>
 </section>
 <div id="head"><h1 id="title">مصاريفي</h1><button id="prev" class="round" aria-label="الشهر السابق"><svg viewBox="0 0 24 24" class="line"><path d="M9 5l7 7-7 7"/></svg></button><button id="next" class="round" aria-label="الشهر التالي"><svg viewBox="0 0 24 24" class="line"><path d="M15 5l-7 7 7 7"/></svg></button></div>
 <main><div id="note" role="status">جاري تحميل عملياتك…</div>
@@ -425,7 +425,7 @@ async function saveCash(list) { await db.doc('app/settings').update({ cash: list
 const newId = () => 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 const num0 = v => { const n = parseFloat(clean(v).replace(/,/g, '')); return n >= 0 ? n : null; };
 let undo = null, toastEnd = 0;
-function toast(text, back) { $('toast').firstElementChild.textContent = text; undo = back; $('undo').hidden = !back; $('toast').hidden = false; clearTimeout(toastEnd); toastEnd = setTimeout(() => $('toast').hidden = true, 7000); }
+function toast(text, back, act = 'تراجع') { $('toast').firstElementChild.textContent = text; undo = back; $('undo').textContent = act; $('undo').hidden = !back; $('toast').hidden = false; clearTimeout(toastEnd); toastEnd = setTimeout(() => $('toast').hidden = true, 7000); }
 // ---- what it was spent on: the trip has kinds of its own, each kept under one of the app's categories so the rest of the app and the sheet still read it
 const USES = [['food', 'مطاعم', 'food'], ['cafe', 'قهوة وحلا', 'food'], ['ride', 'مواصلات', 'ride'], ['shop', 'ملابس وتسوق', 'shop'], ['gift', 'هدايا', 'shop'], ['sight', 'معالم وجولات', 'fun'], ['grocery', 'بقالة', 'grocery'], ['sim', 'شريحة ونت', 'other'], ['other', 'شي ثاني', 'other']];
 const USE = { ...Object.fromEntries(USES), cash: 'رسوم السحب' }, CAFE = /coffee|caf[eé]|kahve|espresso|starbucks|baklava|pastane|tatl[ıi]|dondurma|patisserie|chocolat|cikolata|قهوة|كافيه|حلويات/i, MEAL = /restaurant|restoran|resto\b|lokanta|keba[bp]|d[oö]ner|bal[ıi]k|k[oö]fte|\bpide|lahmacun|simit|b[oö]rek|ocakba|steak|et lokanta|مطعم/i;
@@ -543,6 +543,9 @@ function rentPlan(r = cfg.rent, now = today()) {
 }
 // The payment itself, once the bank reports it
 const rentPaid = p => all.find(t => !t.manual && !t.hide && t.kind !== 'in' && t.cat !== 'income' && Math.abs(t.sar - p.amount) <= 60 && Math.abs(new Date(t.d) - new Date(p.due)) <= 45 * 864e5);
+// The money stays in his main account, so what he may spend is what is left without it: gathered already, and this month's share still to gather.
+// Once the bank reports the payment, that money has gone and is not taken off twice.
+const rentHeld = () => { const p = rentPlan(); return p ? Math.max(0, p.got - (rentPaid(p) ? p.amount : 0)) : 0; }, rentKept = () => { const p = rentPlan(); return p ? rentHeld() + (rentPaid(p) ? 0 : p.need) : 0; };
 function drawRent() {
   const p = rentPlan(); $('renth').hidden = $('rent').hidden = !p; if (!p) return;
   const hit = rentPaid(p), sar = n => `${fmt(Math.round(n))} ريال`, full = p.rest <= 0, b = balance(), left = b && Math.round((new Date(p.salary) - new Date(today())) / 864e5);
@@ -550,7 +553,7 @@ function drawRent() {
   const when = `${sar(p.amount)} ${p.days < 0 ? 'كان موعدها' : 'موعدها'} ${dated(p.due)}${p.days > 0 ? `، باقي ${daysWord(p.days)}` : p.days === 0 ? '، اليوم' : ''}.`;
   put($('rsay'), `<b>${head}</b><em>${when}${!full && !p.need && p.next ? ` الجاي ${sar(p.next)} من كل راتب.` : ''}</em>`);
   $('rbar').style.width = Math.min(100, p.got / p.amount * 100) + '%'; $('rgot').textContent = `جمعت ${fmt(p.got)} من ${fmt(p.amount)}`; $('rleft').textContent = full ? '' : `باقي ${fmt(p.rest)}`;
-  $('rday').textContent = p.need > 0 && b && left > 0 && b.now > p.need ? `إذا جنّبتها يبقى لك ${fmt(Math.floor((b.now - p.need) / left))} ريال باليوم إلى الراتب.` : ''; $('rday').hidden = !$('rday').textContent;
+$('rday').textContent = rentKept() && b && b.now > 0 && left > 0 ? `مخصومة من «تقدر تصرف باليوم»: ${fmt(Math.floor(b.now / left))} قبل الإيجار، و${fmt(Math.floor(Math.max(0, b.now - rentKept()) / left))} بعده.` : ''; $('rday').hidden = !$('rday').textContent;
   $('r-put').textContent = p.need > 0 ? 'جنّبت المبلغ' : 'عدّل اللي جمعته'; $('r-put').className = p.need > 0 && !hit ? 'main' : 'ghost';
   $('r-paid').hidden = !(hit || p.days <= 30); $('r-paid').className = hit || full || p.days <= 0 ? 'main' : 'ghost'; $('r-paid').textContent = 'دفعت الإيجار';
   $('rhit').hidden = !hit; if (hit) $('rhit').textContent = `وصلت رسالة بمبلغ ${sar(hit.sar)} يوم ${longDay(hit.d)}. إذا هذا الإيجار اضغط «دفعت الإيجار».`;
@@ -572,7 +575,7 @@ function drawPay() {
   const n = today(), [y, m] = n.split('-').map(Number), here = payday(y, m), paid = all.some(t => t.kind === 'in' && t.name === 'الراتب' && t.d >= shift(n.slice(0, 7), 0) + '-20' && t.d <= n);
   const next = n < here && !paid || (n === here && !paid) ? here : payday(y, m + 1), left = Math.round((new Date(next) - new Date(n)) / 864e5), b = balance();
   $('payleft').textContent = left ? daysWord(left) : 'اليوم'; $('paywhen').textContent = longDay(next);
-  const rate = b && b.now > 0 && left ? Math.floor(b.now / left) : 0; $('ratebox').hidden = !rate; if (rate) roll($('payrate'), rate, n => fmt(Math.round(n)) + ' ريال');
+  const kept = rentKept(), some = b && b.now > 0 && left, rate = some ? Math.floor(Math.max(0, b.now - kept) / left) : 0; $('ratebox').hidden = !some || (!rate && !kept); $('ratesay').textContent = kept ? 'بعد خصم الإيجار' : 'إلى الراتب'; if (some) roll($('payrate'), rate, n => fmt(Math.round(n)) + ' ريال');
 }
 function drawBalance() {
   drawPay();
@@ -582,7 +585,7 @@ function drawBalance() {
   for (const i of [0, 1]) { const el = $('acc' + (i + 1)), p = pair && b && b.parts[i]; el.hidden = !p; if (!p) continue; el.children[0].textContent = `حساب ${p[0]}`; roll(el.children[1], p[1], cents); el.children[2].textContent = `صرفت منه هذا الشهر ${fmt(sum(mine.filter(t => (kindOf(t) === 'sub') === (i === 1))))} ريال`; }
   if (!b) { $('balnum')._to = null; $('balnum').textContent = 'اكتب رصيدك'; $('balsub').textContent = 'اضغط هنا'; return; }
   roll($('balnum'), Math.round(b.now * 100) / 100, n => `${cents(n)} <i>ريال</i>`); const [d, h] = cfg.bal.at.split('T');
-  $('balsub').textContent = [pair ? b.parts.length < 2 && `اكتب رصيد ${cfg.sub} في الإعداد` : b.n ? `محدّث بعد ${b.n} من العمليات` : `حسب رصيدك ${longDay(d)} ${h}`, b.missing && 'ناقصه عمليات بلا سعر صرف'].filter(Boolean).join('، ');
+  $('balsub').textContent = [pair ? b.parts.length < 2 && `اكتب رصيد ${cfg.sub} في الإعداد` : b.n ? `محدّث بعد ${b.n} من العمليات` : `حسب رصيدك ${longDay(d)} ${h}`, b.missing && 'ناقصه عمليات بلا سعر صرف', rentHeld() > 0 && `منها ${fmt(rentHeld())} ريال جنّبتها للإيجار`].filter(Boolean).join('، ');
 }
 const held = i => { const b = balance(), p = b && b.parts[i]; return p ? p[1].toFixed(2) : ''; };
 const FIELDS = { ramount: c => (c.rent || {}).amount, revery: c => (c.rent || {}).every, rlast: c => (c.rent || {}).last, payday: c => c.payday, scope: c => c.scope || 'all', bal: () => held(0), bal2: () => held(1), budget: c => c.budget, start: c => c.start, tname: c => (c.trip || {}).name, tbudget: c => (c.trip || {}).budget, thotel: c => (c.trip || {}).hotel, tfrom: c => (c.trip || {}).from, tto: c => (c.trip || {}).to, TRY: c => (c.rates || {}).TRY, USD: c => (c.rates || {}).USD, EUR: c => (c.rates || {}).EUR, GBP: c => (c.rates || {}).GBP };
@@ -749,8 +752,31 @@ document.querySelectorAll('.acct').forEach(b => b.onclick = () => { const open =
   const now = kinds.includes(document.documentElement.dataset.theme) ? document.documentElement.dataset.theme : 'light'; box.querySelector(`[value=${now}]`).checked = true; set(now);
   box.oninput = e => { e.stopPropagation(); set(e.target.value); tick(); try { localStorage.setItem('masareefi-theme', e.target.value); } catch {} };
 }
-addEventListener('masareefi-sync', e => { const s = e.detail; $('sync').hidden = false; $('sync').classList.toggle('busy', !!s.busy); if (!s.busy) $('synced').textContent = s.ok ? `محدّث ${new Date().getHours() % 12 || 12}:${P(new Date().getMinutes())}` : 'بدون اتصال'; });
-$('sync').onclick = () => { tick(); dispatchEvent(new Event('masareefi-pull')); };
+const clock = (h, m) => `${+h % 12 || 12}:${m} ${+h < 12 ? 'ص' : 'م'}`;
+// What became of a message: counted, shown only, or set aside and why
+function fate(r) {
+  const raw = (r || []).slice(1).find(x => x), at = raw && stamp(r[0]); if (!raw) return null; const p = parseSMS(raw, at), t = listed().find(x => x.id === p.id), no = bad.find(x => x.raw === noBalance(raw));
+  return { at, text: p.skip ? '' : `${p.name} ${fmt(p.amount)} ${p.cur === 'SAR' ? 'ريال' : p.cur}`, why: t ? '' : p.skip ? 'ما هي عملية' : no && p.card && !Object.keys(cfg.cards || {}).includes(p.card) ? `ما انحسبت لأنها من بطاقة *${p.card}، مو من بطاقاتك في الأهلي` : no ? `ما انحسبت، ${no.why}` : 'مسجلة من قبل' };
+}
+let known = null, asks = false;
+const texts = () => rows.filter(r => (r || []).slice(1).some(x => x));
+const paste = [() => openAdd(false), 'الصقها'];
+addEventListener('masareefi-sync', e => {
+  const s = e.detail, n = new Date(); $('sync').hidden = false; $('sync').classList.toggle('busy', !!s.busy); $('synced').textContent = s.busy ? 'يتحدث…' : s.ok ? clock(n.getHours(), P(n.getMinutes())) : 'بدون اتصال'; if (s.busy) return;
+  const all = texts(), fresh = s.ok && known != null ? all.slice(known) : [], tap = asks; asks = false; if (s.ok) known = all.length;
+  if (!s.ok) { if (tap) toast('ما فيه اتصال، هذي آخر بيانات محفوظة'); return; }
+  const f = fresh.map(fate).filter(x => x && (x.text || tap)); if (!f.length && !tap) return;
+  if (f.length > 1) return toast(`وصلت ${times(f.length)} جديدة${f.some(x => x.why) ? `، منها ${f.filter(x => x.why).length} ما انحسبت` : ''}`);
+  if (f.length) return toast(`وصلت: ${f[0].text || 'رسالة'}${f[0].why ? `. ${f[0].why}` : ''}`);
+  const l = fate(all[all.length - 1]); toast(!l ? 'ما وصلت أي رسالة إلى الآن' : `ما فيه جديد. آخر رسالة وصلت ${l.at && l.at.slice(0, 10) === today() ? 'اليوم' : l.at ? sd(l.at.slice(0, 10)) : ''} ${l.at ? clock(l.at.slice(11, 13), l.at.slice(14, 16)) : ''}${l.text ? `: ${l.text}` : ''}${l.why ? `. ${l.why}` : ''}`, ...paste);
+});
+const pull = () => { asks = true; tick(); dispatchEvent(new Event('masareefi-pull')); }; $('sync').onclick = pull;
+{ // drag the page down from its top to check, as in any other app
+  let y = null; const own = '#days,#tdays,dialog,input,select,textarea', turn = d => $('sync').querySelector('svg').style.transform = d ? `rotate(${-Math.min(d, 110) * 2.5}deg)` : '';
+  addEventListener('touchstart', e => { y = scrollY <= 0 && e.touches.length === 1 && !document.querySelector('dialog[open]') && !e.target.closest(own) ? e.touches[0].clientY : null; }, { passive: true });
+  addEventListener('touchmove', e => { if (y != null) turn(Math.max(0, e.touches[0].clientY - y)); }, { passive: true });
+  addEventListener('touchend', e => { if (y == null) return; const d = e.changedTouches[0].clientY - y; y = null; turn(0); if (d > 95 && scrollY <= 0) pull(); }); addEventListener('touchcancel', () => { y = null; turn(0); });
+}
 
 // ---- live data
 function watch() {

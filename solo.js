@@ -4,7 +4,7 @@
 const DATA = 'masareefi-data', ROWS = 'masareefi-rows', LINK = 'masareefi-link', QUEUE = 'masareefi-queue', DASH = 'masareefi-dash';
 const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { throw { code: 'quota_exceeded' }; } };
-let data = read(DATA, {}), rows = read(ROWS, null), link = read(LINK, null), queue = read(QUEUE, {}), busy = null, last = '';
+let data = read(DATA, {}), rows = read(ROWS, null), link = read(LINK, null), queue = read(QUEUE, {}), busy = null, last = '', asked = 0, seen = Date.now(); // when it last asked, and when he last opened it
 const subs = new Set(), watchers = new Set(), tell = () => subs.forEach(f => f());
 const put = (p, d) => {
   const next = { ...data }; d ? next[p] = d : delete next[p]; save(DATA, next); data = next;
@@ -13,7 +13,7 @@ const put = (p, d) => {
 };
 // One request does both ways: send what changed here, get the messages and the stored data. The key travels in the body, never in an address.
 async function sync() {
-  if (!link) return; if (busy) return busy.then(() => Object.keys(queue).length ? sync() : 0);
+  if (!link) return; asked = Date.now(); if (busy) return busy.then(() => Object.keys(queue).length ? sync() : 0);
   const sent = queue, say = (busy, ok) => dispatchEvent(new CustomEvent('masareefi-sync', { detail: { busy, ok } })); say(true);
   busy = (async () => {
     try {
@@ -35,9 +35,9 @@ const snap = (p, d) => ({ id: p.split('/').pop(), exists: !!d, data: () => d && 
 const listen = f => { subs.add(f); queueMicrotask(f); return () => subs.delete(f); };
 const doc = p => ({ set: async d => put(p, structuredClone(d)), update: async d => { if (!data[p]) throw { code: 'invalid_argument' }; put(p, { ...data[p], ...structuredClone(d) }); }, delete: async () => put(p, null), onSnapshot: f => listen(() => f(snap(p, data[p]))) });
 const collection = c => ({ onSnapshot: f => listen(() => f({ docs: Object.keys(data).filter(k => k.startsWith(c + '/')).map(k => snap(k, data[k])), metadata: { fromCache: false } })) });
-const mcp = { watchTool: (s, t, i, h) => { watchers.add(h); if (rows) queueMicrotask(() => h({ type: 'data', result: { payload: { values: rows } } })); sync(); const id = setInterval(() => document.hidden || sync(), 60000); return () => { watchers.delete(h); clearInterval(id); }; } };
+const mcp = { watchTool: (s, t, i, h) => { watchers.add(h); if (rows) queueMicrotask(() => h({ type: 'data', result: { payload: { values: rows } } })); sync(); const id = setInterval(() => { if (!document.hidden && Date.now() - asked >= (Date.now() - seen < 18e4 ? 15e3 : 6e4) - 500) sync(); }, 2000); return () => { watchers.delete(h); clearInterval(id); }; } };
 window.claude = { use: async n => n === 'db' ? { doc, collection } : n === 'mcp' ? mcp : null };
-addEventListener('visibilitychange', () => document.hidden || sync()); addEventListener('online', sync); addEventListener('masareefi-pull', sync);
+addEventListener('visibilitychange', () => { if (!document.hidden) { seen = Date.now(); sync(); } }); addEventListener('online', sync); addEventListener('masareefi-pull', () => { seen = Date.now(); sync(); });
 navigator.storage?.persist?.().catch(() => {});
 
 // First run on a phone: paste the pairing code once
