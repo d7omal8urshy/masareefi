@@ -71,7 +71,7 @@ function parseSMS(raw, received) {
   const foreign = main.find(x => x.c !== 'SAR');
 
   let kind = 'buy';
-  if (/استرداد|استرجاع|مسترد|عكس|refund|revers/i.test(t)) kind = 'refund';
+  if (/(?:[اإ]عاد[ةه]|[اإ]رجاع) (?:ال)?مبلغ|استرداد|استرجاع|مسترد|عكس|refund|revers/i.test(t)) kind = 'refund';
   else if (own || /بين حساباتك/.test(t)) kind = 'move'; // one message names both ends
   else if (/راتب|ايداع|إيداع|واردة|وارد|salary|deposit|incoming/i.test(t)) kind = 'in';
   else if (/قسط|تمويل/i.test(head)) kind = 'loan';
@@ -118,7 +118,7 @@ function parseSMS(raw, received) {
 }
 // A pasted block can hold several messages: blank line, or a new line that opens like a bank message.
 function splitSMS(text) {
-  return String(text || '').replace(/\r/g, '').split(/\n\s*\n|\n(?=\s*(?:شراء|خصم|سحب|حوالة|إيداع|ايداع|سداد|استرداد|راتب|تحويل)[^\n]*\n)/).map(s => s.trim()).filter(Boolean)
+  return String(text || '').replace(/\r/g, '').split(/\n\s*\n|\n(?=\s*(?:شراء|خصم|سحب|حوالة|إيداع|ايداع|سداد|استرداد|[اإ]عاد[ةه]|[اإ]رجاع|راتب|تحويل)[^\n]*\n)/).map(s => s.trim()).filter(Boolean)
     .reduce((a, s) => { const p = a[a.length - 1]; p && !p.includes('\n') && /رمز/.test(p) ? a[a.length - 1] = p + '\n' + s : a.push(s); return a; }, []); // a code line belongs to the message under it
 }
 if (typeof module !== 'undefined') module.exports = { noBalance, parseSMS, idOf, splitSMS, guess, keyOf, clean, CATS };
